@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from study_room import booking
-from study_room.booking import (
+from study_room import ems
+from study_room.ems import (
     BookingError,
     Room,
     SearchResult,
@@ -145,9 +145,9 @@ def _run_search(monkeypatch, payloads, button_rooms, date="2026-11-03"):
     async def fake_buttons(page, target_rooms):
         return [Room(name=n, available=True) for n in button_rooms]
 
-    monkeypatch.setattr(booking, "_search_with_retry", fake_retry)
-    monkeypatch.setattr(booking, "_parse_available_rooms", fake_buttons)
-    return asyncio.run(booking._search(None, date, "18:00", "19:00", TARGET))
+    monkeypatch.setattr(ems, "_search_with_retry", fake_retry)
+    monkeypatch.setattr(ems, "_parse_available_rooms", fake_buttons)
+    return asyncio.run(ems._search(None, date, "18:00", "19:00", TARGET))
 
 
 def test_search_uses_api_payloads(monkeypatch):

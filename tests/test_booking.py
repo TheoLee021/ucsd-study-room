@@ -58,7 +58,7 @@ def _row(index, rid, date="Mar 13, 2026", room="Price Center Study Room 2"):
 
 
 def test_select_cancel_target_by_reservation_id_picks_exact_row():
-    from study_room.booking import _select_cancel_target
+    from study_room.ems import _select_cancel_target
 
     rows = [_row(0, "1001"), _row(1, "1002")]
     target, early = _select_cancel_target(
@@ -69,7 +69,7 @@ def test_select_cancel_target_by_reservation_id_picks_exact_row():
 
 
 def test_select_cancel_target_same_room_same_day_needs_selection():
-    from study_room.booking import _select_cancel_target
+    from study_room.ems import _select_cancel_target
 
     rows = [_row(0, "1001"), _row(1, "1002")]
     target, early = _select_cancel_target(
@@ -81,7 +81,7 @@ def test_select_cancel_target_same_room_same_day_needs_selection():
 
 
 def test_select_cancel_target_room_must_match_exactly():
-    from study_room.booking import _select_cancel_target
+    from study_room.ems import _select_cancel_target
 
     rows = [_row(0, "1001", room="Price Center Study Room 2")]
     target, early = _select_cancel_target(rows, "Mar 13, 2026", "Room", None)
@@ -90,7 +90,7 @@ def test_select_cancel_target_room_must_match_exactly():
 
 
 def test_select_cancel_target_unknown_id_is_error():
-    from study_room.booking import _select_cancel_target
+    from study_room.ems import _select_cancel_target
 
     target, early = _select_cancel_target([_row(0, "1001")], "", None, "9999")
     assert target is None
@@ -132,7 +132,7 @@ class _FakeBannerPage:
 def test_dismiss_cookie_banner_accepts_when_visible():
     import asyncio
 
-    from study_room.booking import _dismiss_cookie_banner
+    from study_room.ems import _dismiss_cookie_banner
 
     page = _FakeBannerPage(banner_visible=True)
     asyncio.run(_dismiss_cookie_banner(page))
@@ -142,7 +142,7 @@ def test_dismiss_cookie_banner_accepts_when_visible():
 def test_dismiss_cookie_banner_noop_when_absent():
     import asyncio
 
-    from study_room.booking import _dismiss_cookie_banner
+    from study_room.ems import _dismiss_cookie_banner
 
     page = _FakeBannerPage(banner_visible=False)
     asyncio.run(_dismiss_cookie_banner(page))

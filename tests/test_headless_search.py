@@ -14,14 +14,14 @@ from datetime import date, timedelta
 from playwright.async_api import async_playwright
 
 from study_room.auth import authenticate, get_authenticated_context, is_session_valid
-from study_room.booking import (
+from study_room.config import load_config
+from study_room.ems import (
     _check_search_loaded,
     _format_date,
     _format_time,
     _navigate_to_search,
     _parse_search_payloads,
 )
-from study_room.config import load_config
 
 
 async def run_headless_search(test_date: str):
