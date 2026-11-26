@@ -12,6 +12,7 @@ from study_room.auth import console as auth_console
 from study_room.auth import login as auth_login
 from study_room.booking import (
     CANCEL_REASONS,
+    LOCATIONS,
     BookingError,
     Room,
     cancel_reservation,
@@ -70,23 +71,44 @@ def login(
         raise typer.Exit(1) from None
 
 
+def _rooms_table(rooms: list[Room]) -> Table:
+    table = Table(title="Available Rooms")
+    table.add_column("#", style="cyan")
+    table.add_column("Room", style="green")
+    table.add_column("Location")
+    table.add_column("Max people", justify="right")
+    for i, room in enumerate(rooms, 1):
+        table.add_row(
+            str(i),
+            room.name,
+            LOCATIONS[room.location],
+            str(room.capacity) if room.capacity else "",
+        )
+    return table
+
+
 @app.command()
 def search(
     date: str = typer.Option(..., help="Date (YYYY-MM-DD)"),
     start: str = typer.Option(..., help="Start time (HH:MM)"),
     end: str = typer.Option(..., help="End time (HH:MM)"),
+    location: str = typer.Option(
+        None, help=f"Search only one location: {', '.join(LOCATIONS)}"
+    ),
+    people: int = typer.Option(
+        None, min=1, help="Group size; list only rooms that hold this many"
+    ),
     book: bool = typer.Option(False, "--book", "-b", help="Book after search"),
 ):
     """Search available rooms. Use --book to book interactively."""
     if book:
+        if location not in (None, "price_center"):
+            console.print("[red]Booking library rooms is not supported yet.[/red]")
+            raise typer.Exit(1)
+
         # search_and_book: search → select → book in a single browser
         async def pick_room(rooms: list[Room]) -> Room | None:
-            table = Table(title="Available Rooms (Price Center)")
-            table.add_column("#", style="cyan")
-            table.add_column("Room", style="green")
-            for i, room in enumerate(rooms, 1):
-                table.add_row(str(i), room.name)
-            console.print(table)
+            console.print(_rooms_table(rooms))
 
             choice = typer.prompt(f"Book a room? [1-{len(rooms)}/n]", default="n")
             if choice.lower() == "n":
@@ -99,7 +121,9 @@ def search(
 
         try:
             result = asyncio.run(
-                search_and_book(date, start, end, room_selector=pick_room)
+                search_and_book(
+                    date, start, end, room_selector=pick_room, people=people
+                )
             )
             console.print(f"[green]{result}[/green]")
         except SessionExpiredError as e:
@@ -111,7 +135,9 @@ def search(
     else:
         # search only
         try:
-            result = asyncio.run(search_rooms(date, start, end))
+            result = asyncio.run(
+                search_rooms(date, start, end, location=location, people=people)
+            )
         except SessionExpiredError as e:
             console.print(f"[red]{e}[/red]")
             raise typer.Exit(1) from None
@@ -120,20 +146,16 @@ def search(
             raise typer.Exit(1) from None
 
         rooms = result.bookable_rooms
-        if not rooms:
+        if rooms:
+            console.print(_rooms_table(rooms))
+        else:
             console.print(f"[yellow]{result.no_bookable_message()}[/yellow]")
-            raise typer.Exit(0)
-
-        table = Table(title="Available Rooms (Price Center)")
-        table.add_column("#", style="cyan")
-        table.add_column("Room", style="green")
-        for i, room in enumerate(rooms, 1):
-            table.add_row(str(i), room.name)
-        console.print(table)
+        for note in result.notes:
+            console.print(f"[dim]Note: {note}[/dim]")
         if not result.detailed:
             console.print(
                 "[dim]Note: EMS availability data could not be read; "
-                "showing bookable rooms only.[/dim]"
+                "showing bookable Price Center rooms only.[/dim]"
             )
 
 

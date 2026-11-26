@@ -3,7 +3,6 @@ import json
 import platform
 import sys
 from collections import defaultdict
-from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
 from playwright.async_api import Error as PlaywrightError
@@ -16,6 +15,15 @@ from study_room.auth import (
     get_authenticated_context,
 )
 from study_room.config import load_config
+from study_room.models import (
+    REASON_CONFLICT,
+    REASON_NONE,
+    BookingError,
+    CancelResult,
+    Reservation,
+    Room,
+    SearchResult,
+)
 
 _SELECT_ALL = "Meta+a" if platform.system() == "Darwin" else "Control+a"
 
@@ -27,67 +35,9 @@ _RESULTS_SELECTOR = (
     ".column-text.available a.location, .column-text.unavailable a.location"
 )
 
-# EMS `UnavailableReason` codes (undocumented; observed on the live site).
-REASON_NONE = 0
-REASON_CONFLICT = 1  # another booking overlaps the requested time
-REASON_HAS_BOOKING_THAT_DAY = 11  # you already have a reservation that day
-
-
-@dataclass
-class Room:
-    name: str
-    available: bool
-    bookable: bool = True
-    unavailable_reason: int = REASON_NONE
-
-
-@dataclass
-class SearchResult:
-    rooms: list[Room]  # rooms free at the requested time
-    my_bookings: list[str] = field(default_factory=list)  # yours on that date
-    detailed: bool = True  # False: availability data unread, only bookable rooms known
-
-    @property
-    def bookable_rooms(self) -> list[Room]:
-        return [r for r in self.rooms if r.bookable]
-
-    @property
-    def blocked_rooms(self) -> list[Room]:
-        return [r for r in self.rooms if not r.bookable]
-
-    def blocked_reason(self, room: Room) -> str:
-        code = room.unavailable_reason
-        if code == REASON_HAS_BOOKING_THAT_DAY and self.my_bookings:
-            return (
-                "you already have a reservation that day ("
-                + "; ".join(self.my_bookings)
-                + ")"
-            )
-        if code == REASON_CONFLICT:
-            return "it overlaps another booking"
-        return f"EMS reason code {code}"
-
-    def blocked_message(self) -> str | None:
-        """Explain rooms that are free but cannot be booked, if any."""
-        blocked = self.blocked_rooms
-        if not blocked:
-            return None
-        names = ", ".join(r.name for r in blocked)
-        reasons = "; ".join(dict.fromkeys(self.blocked_reason(r) for r in blocked))
-        return f"Free but not bookable: {names} - {reasons}."
-
-    def no_bookable_message(self) -> str:
-        return self.blocked_message() or "No rooms available for the selected time."
-
-
-@dataclass
-class Reservation:
-    date: str
-    time: str
-    room: str
-    status: str
-    reservation_id: str
-
+# Max people per room. EMS search responses don't carry it; rooms a user adds
+# to config.rooms beyond these are treated as unknown.
+ROOM_CAPACITY = {f"Price Center Study Room {i}": 4 for i in range(1, 9)}
 
 CANCEL_REASONS = [
     "Bad Weather",
@@ -99,21 +49,6 @@ CANCEL_REASONS = [
     "Lack of Time to Plan",
     "Other",
 ]
-
-
-@dataclass
-class CancelResult:
-    status: str  # "cancelled", "needs_selection", "error"
-    message: str
-    reservations: list[Reservation] | None = None
-
-
-class DateUnavailableError(Exception):
-    pass
-
-
-class BookingError(Exception):
-    pass
 
 
 async def _fill_input(page: Page, selector: str, value: str):
@@ -219,7 +154,13 @@ async def _parse_available_rooms(page: Page, target_rooms: set[str]) -> list[Roo
     for room_name in sorted(target_rooms):
         add_btn = page.locator(f'i.book-add-to-cart[aria-label*="{room_name}"]')
         if await add_btn.count() > 0 and await add_btn.first.is_visible():
-            rooms.append(Room(name=room_name, available=True))
+            rooms.append(
+                Room(
+                    name=room_name,
+                    available=True,
+                    capacity=ROOM_CAPACITY.get(room_name),
+                )
+            )
     return rooms
 
 
@@ -289,6 +230,7 @@ def _parse_search_payloads(
                     available=True,
                     bookable=reason == REASON_NONE,
                     unavailable_reason=reason,
+                    capacity=ROOM_CAPACITY.get(name),
                 )
             )
     rooms.sort(key=lambda r: r.name)

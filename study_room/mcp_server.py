@@ -2,6 +2,7 @@
 import asyncio
 import os
 import re
+from itertools import groupby
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -10,8 +11,10 @@ from mcp.types import TextContent, Tool
 from study_room.auth import LoginError
 from study_room.auth import login as auth_login
 from study_room.booking import (
+    LOCATIONS,
     BookingError,
     DateUnavailableError,
+    SearchResult,
     SessionExpiredError,
     book_room,
     cancel_reservation,
@@ -28,7 +31,12 @@ async def list_tools() -> list[Tool]:
     return [
         Tool(
             name="search_rooms",
-            description="Search for available UCSD Price Center Study Rooms (Rooms 1-8) by date and time range.",
+            description=(
+                "Search for available UCSD study rooms by date and time range: "
+                "Price Center Study Rooms 1-8, Geisel Library, and WongAvery "
+                "Library. Searches every location unless 'location' is given. "
+                "Library rooms are bookable in 30-minute steps only."
+            ),
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -40,6 +48,19 @@ async def list_tools() -> list[Tool]:
                     "end_time": {
                         "type": "string",
                         "description": "End time (HH:MM, 24h)",
+                    },
+                    "location": {
+                        "type": "string",
+                        "enum": list(LOCATIONS),
+                        "description": "Search only this location (optional)",
+                    },
+                    "people": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": (
+                            "Group size; only rooms that hold at least this "
+                            "many people are listed (optional)"
+                        ),
                     },
                 },
                 "required": ["date", "start_time", "end_time"],
@@ -145,25 +166,45 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     return results
 
 
+def _format_search(result: SearchResult) -> str:
+    rooms = result.bookable_rooms
+    notes = list(result.notes)
+    if rooms:
+        lines = [f"{len(rooms)} room(s) available:"]
+        for category, group in groupby(rooms, key=lambda room: room.category):
+            lines.append(f"\n{category}")
+            for room in group:
+                size = f" (max {room.capacity})" if room.capacity else ""
+                lines.append(f"  - {room.name}{size}")
+        blocked = result.blocked_message()
+        if blocked:
+            notes.insert(0, blocked)
+    else:
+        lines = [result.no_bookable_message()]
+    if not result.detailed:
+        notes.append(
+            "EMS availability data could not be read; "
+            "showing bookable Price Center rooms only."
+        )
+    if notes:
+        lines.append("")
+        lines += [f"Note: {note}" for note in notes]
+    if rooms:
+        lines.append("\nUse the book_room tool to reserve a room.")
+    return "\n".join(lines)
+
+
 async def _handle_tool(name: str, arguments: dict) -> list[TextContent]:
     try:
         if name == "search_rooms":
             result = await search_rooms(
-                arguments["date"], arguments["start_time"], arguments["end_time"]
+                arguments["date"],
+                arguments["start_time"],
+                arguments["end_time"],
+                location=arguments.get("location"),
+                people=arguments.get("people"),
             )
-            rooms = result.bookable_rooms
-            if not rooms:
-                return [TextContent(type="text", text=result.no_bookable_message())]
-            lines = [f"{len(rooms)} room(s) available:"]
-            for i, r in enumerate(rooms, 1):
-                lines.append(f"  {i}. {r.name}")
-            if not result.detailed:
-                lines.append(
-                    "\nNote: EMS availability data could not be read; "
-                    "showing bookable rooms only."
-                )
-            lines.append("\nUse the book_room tool to reserve a room.")
-            return [TextContent(type="text", text="\n".join(lines))]
+            return [TextContent(type="text", text=_format_search(result))]
 
         elif name == "book_room":
             result = await book_room(
