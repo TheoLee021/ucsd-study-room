@@ -109,14 +109,14 @@ def test_library_failure_still_returns_price_center_rooms(monkeypatch):
     _backends(
         monkeypatch,
         SearchResult(rooms=[PC_ROOM]),
-        BookingError("Library room search failed: boom"),
+        BookingError("Library room lookup failed: boom"),
     )
 
     result = _search()
 
     assert result.rooms == [PC_ROOM]
     assert result.notes == [
-        "Library rooms were not searched: Library room search failed: boom"
+        "Library rooms were not searched: Library room lookup failed: boom"
     ]
 
 
@@ -154,8 +154,22 @@ def test_fallback_search_marks_merged_result_undetailed(monkeypatch):
     assert not _search().detailed
 
 
-def test_booking_a_library_room_is_not_supported_yet():
-    with pytest.raises(BookingError, match="not supported yet"):
-        asyncio.run(
-            booking.book_room("2026-12-01", "14:00", "15:00", "Geisel 518: 5th Floor")
-        )
+def _book(monkeypatch, room_name):
+    async def fake_ems(date, start, end, name):
+        return f"ems:{name}"
+
+    async def fake_libcal(date, start, end, name):
+        return f"libcal:{name}"
+
+    monkeypatch.setattr(ems, "book_room", fake_ems)
+    monkeypatch.setattr(libcal, "book_room", fake_libcal)
+    return asyncio.run(booking.book_room("2026-12-01", "14:00", "15:00", room_name))
+
+
+def test_library_rooms_are_booked_through_libcal(monkeypatch):
+    assert _book(monkeypatch, "Geisel 518: 5th Floor") == "libcal:Geisel 518: 5th Floor"
+    assert _book(monkeypatch, "WongAvery 230: 2nd Floor").startswith("libcal:")
+
+
+def test_other_rooms_are_booked_through_ems(monkeypatch):
+    assert _book(monkeypatch, "Price Center Study Room 2").startswith("ems:")

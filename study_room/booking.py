@@ -104,7 +104,7 @@ async def search_rooms(
 async def book_room(date: str, start_time: str, end_time: str, room_name: str) -> str:
     """Book one room by name."""
     if libcal.is_library_room(room_name):
-        raise BookingError("Booking library rooms is not supported yet.")
+        return await libcal.book_room(date, start_time, end_time, room_name)
     return await ems.book_room(date, start_time, end_time, room_name)
 
 
