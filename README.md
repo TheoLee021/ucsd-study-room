@@ -5,16 +5,26 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-Automate UCSD Price Center study room booking with your AI assistant or from the terminal.
+Automate UCSD study room booking at Price Center, Geisel Library, and WongAvery Library with your AI assistant or from the terminal.
 
 **What you can do:**
 
-- **Search** available rooms by date and time
+- **Search** available rooms by date, time, location, and group size
 - **Book** a room instantly
 - **Cancel** reservations with a reason
 - **View** your current reservations
 
 Works with Claude Code, Codex CLI, Gemini CLI, Cursor, and any MCP-compatible client.
+
+### Supported Locations
+
+| Location                      | Search | Book | Cancel / View                                     |
+| ----------------------------- | ------ | ---- | ------------------------------------------------- |
+| Price Center Study Rooms 1-8  | Yes    | Yes  | Yes                                               |
+| Geisel Library study rooms    | Yes    | Yes  | Use the link in the library's confirmation email  |
+| WongAvery Library study rooms | Yes    | Yes  | Use the link in the library's confirmation email  |
+
+Library rooms are booked in 30-minute steps (start and end on :00 or :30), and the library applies its own booking limits.
 
 ## Quick Start
 
@@ -56,6 +66,7 @@ Once set up, just ask your AI assistant in natural language:
 
 - "Search for available study rooms tomorrow from 2pm to 4pm"
 - "Book Price Center Study Room on March 11 from 3pm to 5pm"
+- "Find a room in Geisel for 4 people this Friday from 1pm to 3pm and book it"
 - "Cancel my reservation on March 13"
 - "Show my current reservations"
 
@@ -156,10 +167,10 @@ Once configured, you can use natural language to manage bookings:
 
 | Tool                   | Description                                               |
 | ---------------------- | --------------------------------------------------------- |
-| `search_rooms`         | Search for available rooms by date and time range         |
-| `book_room`            | Book a specific room (use after `search_rooms`)           |
-| `cancel_reservation`   | Cancel a reservation by date with a cancel reason         |
-| `my_events`            | List current reservations with date, room, status, and ID |
+| `search_rooms`         | Search for available rooms by date and time range, optionally by location and group size |
+| `book_room`            | Book a specific room at any location (use after `search_rooms`)                          |
+| `cancel_reservation`   | Cancel a Price Center reservation by date with a cancel reason                           |
+| `my_events`            | List current Price Center reservations with date, room, status, and ID                   |
 | `login`                | Authenticate via UCSD SSO + Duo Push                      |
 
 ## CLI Usage
@@ -169,10 +180,10 @@ Once configured, you can use natural language to manage bookings:
 | Command                    | Description                                                      |
 | -------------------------- | ---------------------------------------------------------------- |
 | `study-room login`         | SSO login with Duo Push (headless)                               |
-| `study-room search`        | Search available rooms with `--date`, `--start`, `--end` options |
+| `study-room search`        | Search available rooms with `--date`, `--start`, `--end`; narrow with `--location`, `--people` |
 | `study-room search --book` | Search and book a room interactively                             |
-| `study-room cancel`        | Cancel a reservation interactively or with `--date`, `--reason`  |
-| `study-room events`        | Show current reservations                                        |
+| `study-room cancel`        | Cancel a Price Center reservation interactively or with `--date`, `--reason` |
+| `study-room events`        | Show current Price Center reservations                           |
 | `study-room config`        | View or set user info (`--name`, `--email`, `--attendees`)       |
 | `study-room status`        | Check whether the current session is valid                       |
 | `study-room update`        | Update to the latest version from PyPI                           |
@@ -185,10 +196,19 @@ Once configured, you can use natural language to manage bookings:
 study-room search --date 2026-03-11 --start 15:00 --end 17:00
 ```
 
+**Search one location for a group:**
+
+```bash
+study-room search --date 2026-03-11 --start 15:00 --end 17:00 --location geisel --people 4
+```
+
+`--location` is one of `price_center`, `geisel`, `wongavery`. Without it, every location is searched.
+
 **Search and book interactively:**
 
 ```bash
 study-room search --date 2026-03-11 --start 15:00 --end 17:00 --book
+study-room search --date 2026-03-11 --start 15:00 --end 17:00 --location wongavery --book
 ```
 
 **Cancel a reservation:**
@@ -205,9 +225,10 @@ study-room cancel --date 2026-03-13 --reason "Changed Date"
 2. **Authentication** -- Navigates to the UCSD SAML SSO page, submits credentials, and waits for Duo Push approval. The whole flow, including Duo's "trust this device" prompt, runs headless.
 3. **Session management** -- After authentication, cookies and browser storage state are saved to `~/.study-room/`. Credentials are stored in the system keyring via the `keyring` library (macOS Keychain, Windows Credential Locker, or Linux SecretService). Sessions are valid for 7 days.
 4. **Auto re-login** -- When a session expires during a search or booking operation, the tool loads credentials from the system keyring and re-authenticates with Duo Push in the same headless browser.
-5. **Room search** -- Navigates to the EMS booking page, fills in date and time fields, and parses available rooms by inspecting the DOM for booking buttons.
-6. **Booking** -- Clicks the add-to-cart button for the selected room, fills in the reservation form (name, email, terms), and submits the reservation.
+5. **Room search (Price Center)** -- Navigates to the EMS booking page, fills in date and time fields, and parses available rooms by inspecting the DOM for booking buttons.
+6. **Booking (Price Center)** -- Clicks the add-to-cart button for the selected room, fills in the reservation form (name, email, terms), and submits the reservation.
 7. **Cancellation** -- Navigates to My Events, clicks the reservation link, selects a cancel reason from the dropdown, and confirms the cancellation.
+8. **Library rooms** -- Geisel and WongAvery rooms come from the library's LibCal site instead of EMS. Search reads LibCal's public availability data, so it needs no login or browser. Booking selects the time, signs in with the same UCSD SSO session in a headless browser, and submits LibCal's booking form.
 
 ## Configuration
 

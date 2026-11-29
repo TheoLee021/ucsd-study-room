@@ -68,7 +68,14 @@ async def list_tools() -> list[Tool]:
         ),
         Tool(
             name="book_room",
-            description="Book a specific study room. Use search_rooms first to find available rooms.",
+            description=(
+                "Book a specific study room at Price Center, Geisel Library, or "
+                "WongAvery Library. Use search_rooms first and pass the room name "
+                "exactly as it is listed. Library rooms are booked in 30-minute "
+                "steps and are cancelled through the link in the library's "
+                "confirmation email: my_events and cancel_reservation cover "
+                "Price Center only."
+            ),
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -80,7 +87,10 @@ async def list_tools() -> list[Tool]:
                     "end_time": {"type": "string", "description": "End time (HH:MM)"},
                     "room_name": {
                         "type": "string",
-                        "description": "Room name (e.g. Price Center Study Room 2)",
+                        "description": (
+                            "Room name as listed by search_rooms (e.g. Price "
+                            "Center Study Room 2, Geisel 518: 5th Floor)"
+                        ),
                     },
                 },
                 "required": ["date", "start_time", "end_time", "room_name"],
