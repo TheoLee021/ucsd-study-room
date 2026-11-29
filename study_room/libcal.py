@@ -265,7 +265,13 @@ def _pending_form(booking: dict) -> dict:
 async def _post_json(api, url: str, form: dict, referer: str) -> dict:
     response = await api.post(url, form=form, headers={"Referer": referer})
     if not response.ok:
-        raise BookingError(f"LibCal answered {response.status} to {url}.")
+        # A refusal comes as plain text, e.g. 400 "Invalid Checksum."
+        try:
+            reason = _text(await response.text())[:200]
+        except PlaywrightError:
+            reason = ""
+        detail = f": {reason}" if reason else "."
+        raise BookingError(f"LibCal answered {response.status} to {url}{detail}")
     try:
         data = await response.json()
     except (PlaywrightError, ValueError):
@@ -277,10 +283,30 @@ async def _post_json(api, url: str, form: dict, referer: str) -> dict:
     return data
 
 
+# How LibCal's own page words the parts of a `limitIssues` entry.
+_LIMIT_UNITS = {"duration": " minutes", "frequency": " bookings"}
+_LIMIT_PERIODS = {
+    "d": " per day",
+    "w": " per week",
+    "m": " per month",
+    "y": " per year",
+    "t": " at a time",
+}
+
+
 def _limit_error(data: dict) -> BookingError:
-    return BookingError(
-        f"LibCal booking limit reached: {json.dumps(data['limitIssues'])}"
-    )
+    """`limitIssues` as a sentence; LibCal reports them for the selected times."""
+    issues = data["limitIssues"]
+    try:
+        detail = " ".join(
+            f"{issue['group']}: you can only reserve {issue['allowed']}"
+            f"{_LIMIT_UNITS[issue['type']]}{_LIMIT_PERIODS[issue['frequency']]}, "
+            f"and this selection has {issue['used']}{_LIMIT_UNITS[issue['type']]}."
+            for issue in issues
+        )
+    except (KeyError, TypeError):
+        detail = json.dumps(issues)
+    return BookingError(f"LibCal booking limit reached: {detail}")
 
 
 def _pending(data: dict) -> dict:

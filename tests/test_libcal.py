@@ -231,6 +231,9 @@ class _FakeResponse:
     async def json(self):
         return self._data
 
+    async def text(self):
+        return self._data if isinstance(self._data, str) else ""
+
 
 class _FakeApi:
     """Stands in for the browser context's request API; answers posts in order."""
@@ -327,8 +330,37 @@ def test_hold_times_stops_on_limit_issues():
 def test_hold_times_reports_http_failure():
     api = _FakeApi(_FakeResponse({}, status=403))
 
-    with pytest.raises(BookingError, match="answered 403"):
+    with pytest.raises(BookingError, match=r"answered 403 to \S+add\.$"):
         _hold(api, time(11))
+
+
+def test_hold_times_reports_libcals_reason_for_an_http_failure():
+    # As the live site answered an end time it had not offered.
+    api = _FakeApi(_FakeResponse("Invalid Checksum.", status=400))
+
+    with pytest.raises(
+        BookingError, match=r"answered 400 to \S+add: Invalid Checksum\.$"
+    ):
+        _hold(api, time(11))
+
+
+def test_hold_times_words_limit_issues_like_libcal_does():
+    # As the live site answered a selection of 300 minutes in one day.
+    issue = {
+        "type": "duration",
+        "frequency": "d",
+        "group": "WongAvery Study Rooms",
+        "allowed": 240,
+        "used": 300,
+    }
+    api = _FakeApi({**_pending("11:00"), "limitIssues": [issue]})
+
+    with pytest.raises(BookingError) as limited:
+        _hold(api, time(11))
+    assert str(limited.value) == (
+        "LibCal booking limit reached: WongAvery Study Rooms: you can only "
+        "reserve 240 minutes per day, and this selection has 300 minutes."
+    )
 
 
 def test_hold_times_reports_limit_when_no_booking_is_made():
