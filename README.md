@@ -11,20 +11,22 @@ Automate UCSD study room booking at Price Center, Geisel Library, and WongAvery 
 
 - **Search** available rooms by date, time, location, and group size
 - **Book** a room instantly
-- **Cancel** reservations with a reason
+- **Cancel** reservations: Price Center with a reason, library rooms with the link from the confirmation email
 - **View** your current reservations
 
 Works with Claude Code, Codex CLI, Gemini CLI, Cursor, and any MCP-compatible client.
 
 ### Supported Locations
 
-| Location                      | Search | Book | Cancel / View                                     |
-| ----------------------------- | ------ | ---- | ------------------------------------------------- |
-| Price Center Study Rooms 1-8  | Yes    | Yes  | Yes                                               |
-| Geisel Library study rooms    | Yes    | Yes  | Use the link in the library's confirmation email  |
-| WongAvery Library study rooms | Yes    | Yes  | Use the link in the library's confirmation email  |
+| Location                      | Search | Book | View                          | Cancel                                         |
+| ----------------------------- | ------ | ---- | ----------------------------- | ---------------------------------------------- |
+| Price Center Study Rooms 1-8  | Yes    | Yes  | Yes                           | Yes                                            |
+| Geisel Library study rooms    | Yes    | Yes  | Bookings made with this tool  | With the link from the confirmation email      |
+| WongAvery Library study rooms | Yes    | Yes  | Bookings made with this tool  | With the link from the confirmation email      |
 
 Library rooms are booked in 30-minute steps (start and end on :00 or :30), and the library applies its own booking limits.
+
+The library's site has no page that lists your bookings, so this tool keeps its own record of the library rooms it books (`~/.study-room/library_bookings.json`). Bookings you make or cancel on the library website are not reflected in it. An AI assistant that can read your mail can pass the cancel links from the library's confirmation emails to check those bookings exactly.
 
 ## Quick Start
 
@@ -169,8 +171,8 @@ Once configured, you can use natural language to manage bookings:
 | ---------------------- | --------------------------------------------------------- |
 | `search_rooms`         | Search for available rooms by date and time range, optionally by location and group size |
 | `book_room`            | Book a specific room at any location (use after `search_rooms`)                          |
-| `cancel_reservation`   | Cancel a Price Center reservation by date with a cancel reason                           |
-| `my_events`            | List current Price Center reservations with date, room, status, and ID                   |
+| `cancel_reservation`   | Cancel a Price Center reservation by ID or date with a cancel reason, or a library booking with its cancel link |
+| `my_events`            | List current reservations at every location; optionally check library bookings by cancel link and show past ones |
 | `login`                | Authenticate via UCSD SSO + Duo Push                      |
 
 ## CLI Usage
@@ -182,8 +184,8 @@ Once configured, you can use natural language to manage bookings:
 | `study-room login`         | SSO login with Duo Push (headless)                               |
 | `study-room search`        | Search available rooms with `--date`, `--start`, `--end`; narrow with `--location`, `--people` |
 | `study-room search --book` | Search and book a room interactively                             |
-| `study-room cancel`        | Cancel a Price Center reservation interactively or with `--date`, `--reason` |
-| `study-room events`        | Show current Price Center reservations                           |
+| `study-room cancel`        | Cancel a reservation interactively or with `--date`, `--reason`; a library booking with `--link` |
+| `study-room events`        | Show current reservations at every location; `--past` adds past library bookings |
 | `study-room config`        | View or set user info (`--name`, `--email`, `--attendees`)       |
 | `study-room status`        | Check whether the current session is valid                       |
 | `study-room update`        | Update to the latest version from PyPI                           |
@@ -217,7 +219,10 @@ study-room search --date 2026-03-11 --start 15:00 --end 17:00 --location wongave
 study-room cancel                              # interactive selection
 study-room cancel --date 2026-03-13            # by date (prompts for reason)
 study-room cancel --date 2026-03-13 --reason "Changed Date"
+study-room cancel --link "https://ucsd.libcal.com/equipment/cancel?id=..."   # library booking
 ```
+
+A library booking is cancelled with the "To cancel this booking visit" link in the library's confirmation email. Picking a library booking in the interactive list asks for that link.
 
 ## How It Works
 
@@ -228,7 +233,7 @@ study-room cancel --date 2026-03-13 --reason "Changed Date"
 5. **Room search (Price Center)** -- Navigates to the EMS booking page, fills in date and time fields, and parses available rooms by inspecting the DOM for booking buttons.
 6. **Booking (Price Center)** -- Clicks the add-to-cart button for the selected room, fills in the reservation form (name, email, terms), and submits the reservation.
 7. **Cancellation** -- Navigates to My Events, clicks the reservation link, selects a cancel reason from the dropdown, and confirms the cancellation.
-8. **Library rooms** -- Geisel and WongAvery rooms come from the library's LibCal site instead of EMS. Search reads LibCal's public availability data, so it needs no login or browser. Booking selects the time, signs in with the same UCSD SSO session in a headless browser, and submits LibCal's booking form.
+8. **Library rooms** -- Geisel and WongAvery rooms come from the library's LibCal site instead of EMS. Search reads LibCal's public availability data, so it needs no login or browser. Booking selects the time, signs in with the same UCSD SSO session in a headless browser, and submits LibCal's booking form. Each confirmed booking is written to a local record, which is what `events` lists; before listing, the record is compared with LibCal's public availability and a booking whose time is open again is marked cancelled. Cancelling reads the cancel link's page and posts the cancellation, with no login or browser.
 
 ## Configuration
 

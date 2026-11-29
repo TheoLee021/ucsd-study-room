@@ -11,20 +11,22 @@ AI 어시스턴트 또는 터미널에서 UCSD Price Center, Geisel Library, Won
 
 - **검색** -- 날짜, 시간, 위치, 인원으로 빈 방 검색
 - **예약** -- 즉시 방 예약
-- **취소** -- 사유를 선택하여 예약 취소
+- **취소** -- Price Center는 사유를 선택하여, 도서관 방은 확인 메일의 링크로 취소
 - **조회** -- 현재 예약 목록 확인
 
 Claude Code, Codex CLI, Gemini CLI, Cursor 등 MCP 호환 클라이언트에서 사용할 수 있습니다.
 
 ### 지원 위치
 
-| 위치                          | 검색 | 예약 | 취소 / 조회                      |
-| ----------------------------- | ---- | ---- | -------------------------------- |
-| Price Center Study Room 1-8   | 가능 | 가능 | 가능                             |
-| Geisel Library 스터디룸       | 가능 | 가능 | 도서관 확인 메일의 링크로 취소   |
-| WongAvery Library 스터디룸    | 가능 | 가능 | 도서관 확인 메일의 링크로 취소   |
+| 위치                          | 검색 | 예약 | 조회                    | 취소                    |
+| ----------------------------- | ---- | ---- | ----------------------- | ----------------------- |
+| Price Center Study Room 1-8   | 가능 | 가능 | 가능                    | 가능                    |
+| Geisel Library 스터디룸       | 가능 | 가능 | 이 도구로 만든 예약     | 확인 메일의 링크로 취소 |
+| WongAvery Library 스터디룸    | 가능 | 가능 | 이 도구로 만든 예약     | 확인 메일의 링크로 취소 |
 
 도서관 방은 30분 단위(시작과 끝이 :00 또는 :30)로만 예약할 수 있고, 도서관의 자체 예약 한도가 적용됩니다.
+
+도서관 사이트에는 본인 예약 목록 페이지가 없어서, 이 도구가 직접 예약한 도서관 방을 따로 기록합니다(`~/.study-room/library_bookings.json`). 도서관 웹사이트에서 직접 만들거나 취소한 예약은 이 기록에 반영되지 않습니다. 메일을 읽을 수 있는 AI 어시스턴트는 도서관 확인 메일의 취소 링크를 넘겨 해당 예약을 정확히 확인할 수 있습니다.
 
 ## 빠른 시작
 
@@ -169,8 +171,8 @@ MCP 서버는 stdio로 통신하며, MCP를 지원하는 모든 클라이언트�
 | ---------------------- | ----------------------------- |
 | `search_rooms`         | 날짜와 시간 범위로 빈 방 검색 (위치, 인원 지정 가능) |
 | `book_room`            | 모든 위치의 특정 방 예약 (`search_rooms` 후 사용)    |
-| `cancel_reservation`   | 날짜와 사유로 Price Center 예약 취소                 |
-| `my_events`            | 현재 Price Center 예약 목록 조회 (날짜, 방, 상태, ID) |
+| `cancel_reservation`   | Price Center 예약은 ID 또는 날짜와 사유로, 도서관 예약은 취소 링크로 취소 |
+| `my_events`            | 모든 위치의 현재 예약 목록 조회. 취소 링크로 도서관 예약 확인, 지난 예약 조회 가능 |
 | `login`                | UCSD SSO + Duo Push 인증        |
 
 ## CLI 사용법
@@ -182,8 +184,8 @@ MCP 서버는 stdio로 통신하며, MCP를 지원하는 모든 클라이언트�
 | `study-room login`         | SSO 로그인 + Duo Push (헤드리스)                                |
 | `study-room search`        | `--date`, `--start`, `--end` 옵션으로 빈 방 검색, `--location`, `--people`로 범위 좁히기 |
 | `study-room search --book` | 검색 후 대화형으로 예약                                     |
-| `study-room cancel`        | 대화형 또는 `--date`, `--reason` 옵션으로 Price Center 예약 취소 |
-| `study-room events`        | 현재 Price Center 예약 목록 조회                            |
+| `study-room cancel`        | 대화형 또는 `--date`, `--reason` 옵션으로 예약 취소. 도서관 예약은 `--link` |
+| `study-room events`        | 모든 위치의 현재 예약 목록 조회. `--past`로 지난 도서관 예약 추가 |
 | `study-room config`        | 사용자 정보 확인/설정 (`--name`, `--email`, `--attendees`) |
 | `study-room status`        | 현재 세션 유효 여부 확인                                    |
 | `study-room update`        | PyPI에서 최신 버전으로 업데이트                              |
@@ -217,7 +219,10 @@ study-room search --date 2026-03-11 --start 15:00 --end 17:00 --location wongave
 study-room cancel                              # 대화형 선택
 study-room cancel --date 2026-03-13            # 날짜 지정 (사유 선택 프롬프트)
 study-room cancel --date 2026-03-13 --reason "Changed Date"
+study-room cancel --link "https://ucsd.libcal.com/equipment/cancel?id=..."   # 도서관 예약
 ```
+
+도서관 예약은 도서관 확인 메일의 "To cancel this booking visit" 링크로 취소합니다. 대화형 목록에서 도서관 예약을 고르면 이 링크를 묻습니다.
 
 ## 작동 방식
 
@@ -228,7 +233,7 @@ study-room cancel --date 2026-03-13 --reason "Changed Date"
 5. **방 검색 (Price Center)** -- EMS 예약 페이지로 이동, 날짜와 시간 입력, DOM에서 예약 버튼을 검사하여 빈 방 파싱
 6. **예약 (Price Center)** -- 선택한 방의 장바구니 버튼 클릭, 예약 양식(이름, 이메일, 약관) 작성 후 제출
 7. **취소** -- My Events로 이동, 예약 링크 클릭, 취소 사유 드롭다운 선택 후 취소 확인
-8. **도서관 방** -- Geisel과 WongAvery 방은 EMS가 아니라 도서관의 LibCal 사이트에서 가져옴. 검색은 LibCal의 공개 가용 데이터를 읽으므로 로그인과 브라우저가 필요 없음. 예약은 시간을 선택한 뒤 같은 UCSD SSO 세션으로 헤드리스 브라우저에서 로그인하여 LibCal 예약 양식을 제출
+8. **도서관 방** -- Geisel과 WongAvery 방은 EMS가 아니라 도서관의 LibCal 사이트에서 가져옴. 검색은 LibCal의 공개 가용 데이터를 읽으므로 로그인과 브라우저가 필요 없음. 예약은 시간을 선택한 뒤 같은 UCSD SSO 세션으로 헤드리스 브라우저에서 로그인하여 LibCal 예약 양식을 제출. 확인된 예약은 로컬 기록에 남고 `events`가 이 기록을 보여줌. 조회 전에 LibCal의 공개 가용 데이터와 대조해 그 시간이 다시 비어 있으면 취소된 것으로 표시. 취소는 취소 링크의 페이지를 읽고 취소 요청을 보내며 로그인과 브라우저가 필요 없음
 
 ## 설정
 

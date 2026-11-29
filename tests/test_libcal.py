@@ -7,8 +7,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from study_room import libcal
+from study_room import libcal, library_record
 from study_room.libcal import Space, free_rooms, parse_spaces
+from study_room.library_record import Booking
 from study_room.models import BookingError
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -451,3 +452,70 @@ def test_book_room_rejects_unknown_room():
 def test_book_room_rejects_taken_time():
     with pytest.raises(BookingError, match="is not available for the selected time"):
         _book("14:00", "15:00", "WongAvery 230: 2nd Floor")
+
+
+class _FakeBrowser:
+    async def close(self):
+        pass
+
+
+class _FakeContext:
+    request = None
+    browser = _FakeBrowser()
+
+    async def new_page(self):
+        return _FakePage()
+
+
+class _FakePage:
+    async def goto(self, url):
+        pass
+
+
+class _FakePlaywright:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        pass
+
+
+def _book_in_fake_browser(monkeypatch, status, body):
+    """Run book_room with the browser steps replaced; LibCal answers the form."""
+
+    async def context(playwright):
+        return _FakeContext()
+
+    async def hold(api, space, slot, day, end):
+        return "https://ucsd.libcal.com/spaces/auth"
+
+    async def nothing(*args):
+        pass
+
+    async def submit(page):
+        return status, body
+
+    monkeypatch.setattr(libcal, "async_playwright", _FakePlaywright)
+    monkeypatch.setattr(libcal, "get_authenticated_context", context)
+    monkeypatch.setattr(libcal, "_hold_times", hold)
+    monkeypatch.setattr(libcal, "complete_sso", nothing)
+    monkeypatch.setattr(libcal, "_open_form", nothing)
+    monkeypatch.setattr(libcal, "_release", nothing)
+    monkeypatch.setattr(libcal, "_submit", submit)
+    return _book("14:00", "15:00", "WongAvery 106: 1st Floor")
+
+
+def test_confirmed_booking_is_written_to_the_record(monkeypatch):
+    message = _book_in_fake_browser(monkeypatch, 200, json.dumps(CHECKOUT_SUCCESS))
+
+    assert message.startswith("Booking Confirmed: WongAvery 106: 1st Floor")
+    assert library_record.load() == [
+        Booking("WongAvery 106: 1st Floor", "2026-11-30", "14:00", "15:00")
+    ]
+
+
+def test_refused_booking_is_not_written_to_the_record(monkeypatch):
+    with pytest.raises(BookingError, match="LibCal refused the booking"):
+        _book_in_fake_browser(monkeypatch, 500, "<p>Over the daily limit.</p>")
+
+    assert library_record.load() == []

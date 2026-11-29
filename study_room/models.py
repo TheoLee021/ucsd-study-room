@@ -72,12 +72,22 @@ class Reservation:
     time: str
     room: str
     status: str
-    reservation_id: str
+    reservation_id: str  # empty for library bookings: LibCal gives none
+    location: str = "price_center"  # key of LOCATIONS; "library" for other spaces
+
+
+@dataclass
+class EventList:
+    reservations: list[Reservation]  # still to come
+    past: list[Reservation] = field(default_factory=list)  # library only, newest first
+    notes: list[str] = field(default_factory=list)  # caveats to show with the list
 
 
 @dataclass
 class CancelResult:
-    status: str  # "cancelled", "needs_selection", "error"
+    # "cancelled", "needs_selection", "needs_link" (a library booking was asked
+    # for without its cancel link), "error"
+    status: str
     message: str
     reservations: list[Reservation] | None = None
 

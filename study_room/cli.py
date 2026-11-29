@@ -14,9 +14,12 @@ from study_room.booking import (
     CANCEL_REASONS,
     LOCATIONS,
     BookingError,
+    Reservation,
     Room,
     book_room,
+    cancel_link_bookings,
     cancel_reservation,
+    library_bookings_on,
     my_events,
     search_and_book,
     search_rooms,
@@ -174,58 +177,121 @@ def search(
             raise typer.Exit(1) from None
 
 
-@app.command()
-def events():
-    """Show current reservations."""
-    try:
-        reservations = asyncio.run(my_events())
-    except SessionExpiredError as e:
-        console.print(f"[red]{e}[/red]")
-        raise typer.Exit(1) from None
-
-    if not reservations:
-        console.print("[yellow]No current reservations.[/yellow]")
-        raise typer.Exit(0)
-
-    table = Table(title="My Reservations")
+def _reservations_table(
+    reservations: list[Reservation], title: str, numbered: bool = False
+) -> Table:
+    table = Table(title=title)
+    if numbered:
+        table.add_column("#", style="cyan")
     table.add_column("Date", style="cyan")
     table.add_column("Time", style="cyan")
     table.add_column("Room", style="green")
+    table.add_column("Location")
     table.add_column("Status", style="yellow")
     table.add_column("ID", style="dim")
-    for r in reservations:
-        table.add_row(r.date, r.time, r.room, r.status, r.reservation_id)
-    console.print(table)
+    for i, r in enumerate(reservations, 1):
+        table.add_row(
+            *([str(i)] if numbered else []),
+            r.date,
+            r.time,
+            r.room,
+            LOCATIONS.get(r.location, "Library"),
+            r.status,
+            r.reservation_id or "-",
+        )
+    return table
+
+
+def _load_events():
+    try:
+        return asyncio.run(my_events())
+    except (SessionExpiredError, BookingError) as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def events(
+    past: bool = typer.Option(
+        False, "--past", help="Also show past and cancelled library bookings"
+    ),
+):
+    """Show current reservations."""
+    listing = _load_events()
+
+    if listing.reservations:
+        console.print(_reservations_table(listing.reservations, "My Reservations"))
+    else:
+        console.print("[yellow]No current reservations.[/yellow]")
+    if past and listing.past:
+        console.print(_reservations_table(listing.past, "Past Library Bookings"))
+    for note in listing.notes:
+        console.print(f"[dim]Note: {note}[/dim]")
+
+
+def _cancel_library(link: str) -> None:
+    """Cancel one library booking through its cancel link, asking first."""
+    try:
+        live = asyncio.run(cancel_link_bookings(link))
+        chosen = None
+        if len(live) > 1:
+            console.print(_reservations_table(live, "Bookings on This Link", True))
+            choice = typer.prompt(
+                f"Select booking to cancel [1-{len(live)}/n]", default="n"
+            )
+            if not (choice.isdigit() and 1 <= int(choice) <= len(live)):
+                console.print("Nothing was cancelled.")
+                raise typer.Exit(0 if choice.lower() == "n" else 1)
+            chosen = live[int(choice) - 1].reservation_id
+        elif live:
+            only = live[0]
+            if not typer.confirm(f"Cancel {only.room} ({only.date} {only.time})?"):
+                console.print("Nothing was cancelled.")
+                raise typer.Exit(0)
+        # With nothing left to cancel, this still reports it and updates the record.
+        result = asyncio.run(
+            cancel_reservation(cancel_link=link, reservation_id=chosen)
+        )
+    except BookingError as e:
+        console.print(f"[red]{e}[/red]")
+        raise typer.Exit(1) from None
+    if result.status != "cancelled":
+        console.print(f"[red]{result.message}[/red]")
+        raise typer.Exit(1)
+    console.print(f"[green]{result.message}[/green]")
+
+
+_LINK_PROMPT = "Paste the cancel link from the library's confirmation email"
 
 
 @app.command()
 def cancel(
     date: str = typer.Option(None, help="Date (YYYY-MM-DD)"),
-    reason: str = typer.Option(None, help="Cancel reason"),
+    reason: str = typer.Option(None, help="Cancel reason (Price Center only)"),
+    link: str = typer.Option(
+        None, help="Cancel link from a library confirmation email"
+    ),
 ):
-    """Cancel a reservation. Interactive selection if no date given."""
+    """Cancel a reservation. Interactive selection if no date given.
+
+    Library bookings are cancelled with the link in the confirmation email.
+    """
+    if link is not None:
+        _cancel_library(link)
+        return
+
     # Step 1: If no date, show all events and let user pick
     if date is None:
-        try:
-            reservations = asyncio.run(my_events())
-        except SessionExpiredError as e:
-            console.print(f"[red]{e}[/red]")
-            raise typer.Exit(1) from None
+        listing = _load_events()
+        reservations = listing.reservations
 
         if not reservations:
             console.print("[yellow]No current reservations.[/yellow]")
             raise typer.Exit(0)
 
-        table = Table(title="My Reservations")
-        table.add_column("#", style="cyan")
-        table.add_column("Date", style="green")
-        table.add_column("Time", style="green")
-        table.add_column("Room", style="green")
-        table.add_column("Status", style="yellow")
-        table.add_column("ID", style="dim")
-        for i, r in enumerate(reservations, 1):
-            table.add_row(str(i), r.date, r.time, r.room, r.status, r.reservation_id)
-        console.print(table)
+        console.print(_reservations_table(reservations, "My Reservations", True))
+        for note in listing.notes:
+            console.print(f"[dim]Note: {note}[/dim]")
 
         choice = typer.prompt(
             f"Select reservation to cancel [1-{len(reservations)}/n]", default="n"
@@ -239,10 +305,24 @@ def cancel(
             console.print("[red]Invalid selection.[/red]")
             raise typer.Exit(1) from None
 
+        if selected.location != "price_center":
+            _cancel_library(typer.prompt(_LINK_PROMPT))
+            return
+
         date_for_cancel = selected.date  # raw date text from My Events table
         room_for_cancel = selected.room
         id_for_cancel = selected.reservation_id
     else:
+        on_record = library_bookings_on(date)
+        if on_record:
+            console.print(_reservations_table(on_record, "Library Bookings"))
+            console.print(
+                "[dim]For a Price Center reservation on this date, run "
+                "'study-room cancel' without --date.[/dim]"
+            )
+            _cancel_library(typer.prompt(_LINK_PROMPT))
+            return
+
         date_for_cancel = date
         room_for_cancel = None
         id_for_cancel = None
@@ -309,7 +389,7 @@ def cancel(
             console.print(f"[green]{result2.message}[/green]")
         else:
             console.print(f"[red]{result2.message}[/red]")
-    elif result.status == "error":
+    else:
         console.print(f"[red]{result.message}[/red]")
 
 
