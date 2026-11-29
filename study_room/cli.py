@@ -15,6 +15,7 @@ from study_room.booking import (
     LOCATIONS,
     BookingError,
     Room,
+    book_room,
     cancel_reservation,
     my_events,
     search_and_book,
@@ -87,6 +88,17 @@ def _rooms_table(rooms: list[Room]) -> Table:
     return table
 
 
+def _choose_room(rooms: list[Room]) -> Room | None:
+    """Ask which of the listed rooms to book; None if the user declines."""
+    choice = typer.prompt(f"Book a room? [1-{len(rooms)}/n]", default="n")
+    if choice.lower() == "n":
+        return None
+    if choice.isdigit() and 1 <= int(choice) <= len(rooms):
+        return rooms[int(choice) - 1]
+    console.print("[red]Invalid selection.[/red]")
+    return None
+
+
 @app.command()
 def search(
     date: str = typer.Option(..., help="Date (YYYY-MM-DD)"),
@@ -101,23 +113,11 @@ def search(
     book: bool = typer.Option(False, "--book", "-b", help="Book after search"),
 ):
     """Search available rooms. Use --book to book interactively."""
-    if book:
-        if location not in (None, "price_center"):
-            console.print("[red]Booking library rooms is not supported yet.[/red]")
-            raise typer.Exit(1)
-
+    if book and location == "price_center":
         # search_and_book: search → select → book in a single browser
         async def pick_room(rooms: list[Room]) -> Room | None:
             console.print(_rooms_table(rooms))
-
-            choice = typer.prompt(f"Book a room? [1-{len(rooms)}/n]", default="n")
-            if choice.lower() == "n":
-                return None
-            try:
-                return rooms[int(choice) - 1]
-            except (ValueError, IndexError):
-                console.print("[red]Invalid selection.[/red]")
-                return None
+            return _choose_room(rooms)
 
         try:
             result = asyncio.run(
@@ -133,7 +133,7 @@ def search(
             console.print(f"[red]{e}[/red]")
             raise typer.Exit(1) from None
     else:
-        # search only
+        # search every backend, then book the chosen room in a second step
         try:
             result = asyncio.run(
                 search_rooms(date, start, end, location=location, people=people)
@@ -157,6 +157,21 @@ def search(
                 "[dim]Note: EMS availability data could not be read; "
                 "showing bookable Price Center rooms only.[/dim]"
             )
+        if not book:
+            return
+        if not rooms:
+            raise typer.Exit(1)
+
+        selected = _choose_room(rooms)
+        if selected is None:
+            console.print("[green]Booking cancelled.[/green]")
+            return
+        try:
+            booked = asyncio.run(book_room(date, start, end, selected.name))
+            console.print(f"[green]{booked}[/green]")
+        except (SessionExpiredError, BookingError) as e:
+            console.print(f"[red]{e}[/red]")
+            raise typer.Exit(1) from None
 
 
 @app.command()
