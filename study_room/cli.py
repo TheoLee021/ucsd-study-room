@@ -53,15 +53,28 @@ app = typer.Typer(
 console = Console()
 
 
+def _at_terminal() -> bool:
+    return sys.stdin.isatty()
+
+
 @app.command()
 def login(
-    username: str = typer.Option(..., prompt=True),
-    password: str = typer.Option(..., prompt=True, hide_input=True),
+    username: str = typer.Option(None, help="UCSD username (asked for if omitted)"),
     headed: bool = typer.Option(
         False, "--headed", help="Show the browser window (debugging)"
     ),
 ):
     """SSO login + Duo Push authentication."""
+    # The password is only read from a person at a terminal: never from an option,
+    # a pipe, or an AI assistant's shell, where it would end up in a transcript.
+    if not _at_terminal():
+        console.print(
+            "[red]Login reads your password from the keyboard. "
+            "Run this command yourself in a terminal window.[/red]"
+        )
+        raise typer.Exit(1)
+    username = username or typer.prompt("Username")
+    password = typer.prompt("Password", hide_input=True)
     try:
         with auth_console.status("Logging in..."):
             headless = False if headed else None

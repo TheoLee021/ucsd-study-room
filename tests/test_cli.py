@@ -271,3 +271,46 @@ def test_cancel_by_date_without_library_bookings_goes_to_price_center(site):
 
     assert result.exit_code == 0
     assert site.cancelled == [(("2026-12-09", None, "Other"), {"reservation_id": None})]
+
+
+# --- login ---
+
+
+@pytest.fixture
+def logins(monkeypatch):
+    """Runs `login` against a fake SSO; lists the credentials it was given."""
+    monkeypatch.setenv("STUDY_ROOM_NO_UPDATE_CHECK", "1")
+    calls = []
+
+    async def fake_login(username, password, headless=None):
+        calls.append((username, password))
+
+    monkeypatch.setattr(cli, "auth_login", fake_login)
+    return calls
+
+
+def test_login_asks_for_the_password_at_a_terminal(logins, monkeypatch):
+    monkeypatch.setattr(cli, "_at_terminal", lambda: True)
+
+    result = _cli("login", answers=["user", "DUMMY-SECRET-7f3a"])
+
+    assert result.exit_code == 0
+    assert logins == [("user", "DUMMY-SECRET-7f3a")]
+    assert "DUMMY-SECRET-7f3a" not in result.output
+
+
+def test_login_has_no_password_option(logins, monkeypatch):
+    monkeypatch.setattr(cli, "_at_terminal", lambda: True)
+
+    result = _cli("login", "--username", "user", "--password", "DUMMY-SECRET-7f3a")
+
+    assert result.exit_code == 2
+    assert logins == []
+
+
+def test_login_refuses_a_password_that_is_not_typed_at_a_terminal(logins):
+    result = _cli("login", "--username", "user", answers=["DUMMY-SECRET-7f3a"])
+
+    assert result.exit_code == 1
+    assert "reads your password from the keyboard" in result.output
+    assert logins == []
