@@ -2,6 +2,7 @@
 import asyncio
 import os
 import re
+from itertools import groupby
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -10,8 +11,14 @@ from mcp.types import TextContent, Tool
 from study_room.auth import LoginError
 from study_room.auth import login as auth_login
 from study_room.booking import (
+    CANCEL_REASONS,
+    LOCATIONS,
     BookingError,
+    CancelResult,
     DateUnavailableError,
+    EventList,
+    Reservation,
+    SearchResult,
     SessionExpiredError,
     book_room,
     cancel_reservation,
@@ -22,13 +29,22 @@ from study_room.updater import get_update_notice
 
 server = Server("study-room")
 
+# Past library bookings shown per my_events call, to keep the answer short.
+_PAST_SHOWN = 20
+_CONFIRMATION_MAIL = "the library's confirmation email (from alerts@mail.libcal.com)"
+
 
 @server.list_tools()
 async def list_tools() -> list[Tool]:
     return [
         Tool(
             name="search_rooms",
-            description="Search for available UCSD Price Center Study Rooms (Rooms 1-8) by date and time range.",
+            description=(
+                "Search for available UCSD study rooms by date and time range: "
+                "Price Center Study Rooms 1-8, Geisel Library, and WongAvery "
+                "Library. Searches every location unless 'location' is given. "
+                "Library rooms are bookable in 30-minute steps only."
+            ),
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -41,13 +57,32 @@ async def list_tools() -> list[Tool]:
                         "type": "string",
                         "description": "End time (HH:MM, 24h)",
                     },
+                    "location": {
+                        "type": "string",
+                        "enum": list(LOCATIONS),
+                        "description": "Search only this location (optional)",
+                    },
+                    "people": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": (
+                            "Group size; only rooms that hold at least this "
+                            "many people are listed (optional)"
+                        ),
+                    },
                 },
                 "required": ["date", "start_time", "end_time"],
             },
         ),
         Tool(
             name="book_room",
-            description="Book a specific study room. Use search_rooms first to find available rooms.",
+            description=(
+                "Book a specific study room at Price Center, Geisel Library, or "
+                "WongAvery Library. Use search_rooms first and pass the room name "
+                "exactly as it is listed. Library rooms are booked in 30-minute "
+                "steps; cancelling one later needs the link in "
+                f"{_CONFIRMATION_MAIL}."
+            ),
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -59,7 +94,10 @@ async def list_tools() -> list[Tool]:
                     "end_time": {"type": "string", "description": "End time (HH:MM)"},
                     "room_name": {
                         "type": "string",
-                        "description": "Room name (e.g. Price Center Study Room 2)",
+                        "description": (
+                            "Room name as listed by search_rooms (e.g. Price "
+                            "Center Study Room 2, Geisel 518: 5th Floor)"
+                        ),
                     },
                 },
                 "required": ["date", "start_time", "end_time", "room_name"],
@@ -67,42 +105,83 @@ async def list_tools() -> list[Tool]:
         ),
         Tool(
             name="my_events",
-            description="List current reservations. Returns upcoming bookings with date, time, room, status, and reservation ID.",
+            description=(
+                "List upcoming reservations at Price Center and the libraries "
+                "with date, time, room, location and status. Price Center rows "
+                "carry a reservation ID. Library rows have none: they come from "
+                "a record this computer keeps of bookings made with this tool, "
+                "so bookings made or cancelled on the library website can be "
+                "missing or stale. To settle them exactly, find the cancel links "
+                f"in {_CONFIRMATION_MAIL} with a mail tool, if you have one, and "
+                "pass them as cancel_links: each is only read, nothing is "
+                "cancelled, and live bookings the record lacks are added."
+            ),
             inputSchema={
                 "type": "object",
-                "properties": {},
+                "properties": {
+                    "cancel_links": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": (
+                            "Cancel links from library confirmation emails, to "
+                            "check those bookings exactly (optional)"
+                        ),
+                    },
+                    "include_past": {
+                        "type": "boolean",
+                        "description": (
+                            "Also list past and cancelled library bookings, "
+                            f"latest {_PAST_SHOWN} (optional)"
+                        ),
+                    },
+                },
                 "required": [],
             },
         ),
         Tool(
             name="cancel_reservation",
             description=(
-                "Cancel a study room reservation. Requires reason plus either "
-                "reservation_id (preferred, from my_events) or date. "
-                "Ask the user to choose a cancel reason before calling. "
-                "Valid reasons: Bad Weather, Changed Date, Changed Location, "
-                "Lack of Funding, Lack of Interest, Lack of Resources, "
-                "Lack of Time to Plan, Other. "
-                "If multiple reservations match, call again with reservation_id."
+                "Cancel one study room reservation. "
+                "Price Center: pass reason plus either reservation_id "
+                "(preferred, from my_events) or date, and ask the user to "
+                f"choose the reason first. Valid reasons: {', '.join(CANCEL_REASONS)}. "
+                "Geisel or WongAvery Library: pass cancel_link, the 'To cancel "
+                f"this booking visit' link in {_CONFIRMATION_MAIL}; find it with "
+                "a mail tool if you have one, otherwise ask the user to paste "
+                "it. No reason is needed. "
+                "If several reservations match, nothing is cancelled and they "
+                "are listed: ask the user which one by room and time (never ask "
+                "them for an ID) and call again with its reservation_id."
             ),
             inputSchema={
                 "type": "object",
                 "properties": {
                     "reservation_id": {
                         "type": "string",
-                        "description": "Exact reservation ID from my_events (preferred)",
+                        "description": (
+                            "Exact reservation ID, from my_events or from the "
+                            "list a previous call returned"
+                        ),
                     },
                     "date": {"type": "string", "description": "Date (YYYY-MM-DD)"},
                     "reason": {
                         "type": "string",
-                        "description": "Cancel reason. Must be one of: Bad Weather, Changed Date, Changed Location, Lack of Funding, Lack of Interest, Lack of Resources, Lack of Time to Plan, Other",
+                        "enum": CANCEL_REASONS,
+                        "description": "Cancel reason (Price Center only)",
                     },
                     "room_name": {
                         "type": "string",
-                        "description": "Exact room name to narrow a date match (optional)",
+                        "description": "Exact room name to narrow the match (optional)",
+                    },
+                    "cancel_link": {
+                        "type": "string",
+                        "description": (
+                            "Cancel link from the library's confirmation email "
+                            "(library bookings only)"
+                        ),
                     },
                 },
-                "required": ["reason"],
+                "required": [],
             },
         ),
         Tool(
@@ -145,25 +224,84 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     return results
 
 
+def _format_search(result: SearchResult) -> str:
+    rooms = result.bookable_rooms
+    notes = list(result.notes)
+    if rooms:
+        lines = [f"{len(rooms)} room(s) available:"]
+        for category, group in groupby(rooms, key=lambda room: room.category):
+            lines.append(f"\n{category}")
+            for room in group:
+                size = f" (max {room.capacity})" if room.capacity else ""
+                lines.append(f"  - {room.name}{size}")
+        blocked = result.blocked_message()
+        if blocked:
+            notes.insert(0, blocked)
+    else:
+        lines = [result.no_bookable_message()]
+    if not result.detailed:
+        notes.append(
+            "EMS availability data could not be read; "
+            "showing bookable Price Center rooms only."
+        )
+    if notes:
+        lines.append("")
+        lines += [f"Note: {note}" for note in notes]
+    if rooms:
+        lines.append("\nUse the book_room tool to reserve a room.")
+    return "\n".join(lines)
+
+
+def _event_line(r: Reservation) -> str:
+    place = LOCATIONS.get(r.location, "Library")
+    line = f"  - {r.date} {r.time} | {r.room} | {place} | {r.status}"
+    return f"{line} (ID: {r.reservation_id})" if r.reservation_id else line
+
+
+def _format_events(listing: EventList, include_past: bool = False) -> str:
+    coming = listing.reservations
+    if coming:
+        lines = [f"{len(coming)} reservation(s):", *map(_event_line, coming)]
+    else:
+        lines = ["No current reservations."]
+    if include_past and listing.past:
+        shown = listing.past[:_PAST_SHOWN]
+        older = len(listing.past) - len(shown)
+        lines.append(
+            "\nPast and cancelled library bookings"
+            + (f" (latest {len(shown)}; {older} older not shown):" if older else ":")
+        )
+        lines += map(_event_line, shown)
+    if listing.notes:
+        lines.append("")
+        lines += [f"Note: {note}" for note in listing.notes]
+    return "\n".join(lines)
+
+
+def _format_cancel(result: CancelResult, cancel_link: str | None = None) -> str:
+    lines = [result.message, *map(_event_line, result.reservations or [])]
+    if result.status == "needs_selection":
+        again = "that reservation_id"
+        if cancel_link:
+            again += " and the same cancel_link"
+        lines.append(
+            "\nAsk the user which one (by room and time), then call "
+            f"cancel_reservation again with {again}."
+        )
+    return "\n".join(lines)
+
+
 async def _handle_tool(name: str, arguments: dict) -> list[TextContent]:
     try:
         if name == "search_rooms":
             result = await search_rooms(
-                arguments["date"], arguments["start_time"], arguments["end_time"]
+                arguments["date"],
+                arguments["start_time"],
+                arguments["end_time"],
+                location=arguments.get("location"),
+                people=arguments.get("people"),
             )
-            rooms = result.bookable_rooms
-            if not rooms:
-                return [TextContent(type="text", text=result.no_bookable_message())]
-            lines = [f"{len(rooms)} room(s) available:"]
-            for i, r in enumerate(rooms, 1):
-                lines.append(f"  {i}. {r.name}")
-            if not result.detailed:
-                lines.append(
-                    "\nNote: EMS availability data could not be read; "
-                    "showing bookable rooms only."
-                )
-            lines.append("\nUse the book_room tool to reserve a room.")
-            return [TextContent(type="text", text="\n".join(lines))]
+            return [TextContent(type="text", text=_format_search(result))]
 
         elif name == "book_room":
             result = await book_room(
@@ -175,45 +313,36 @@ async def _handle_tool(name: str, arguments: dict) -> list[TextContent]:
             return [TextContent(type="text", text=result)]
 
         elif name == "my_events":
-            reservations = await my_events()
-            if not reservations:
-                return [TextContent(type="text", text="No current reservations.")]
-            lines = [f"{len(reservations)} reservation(s):"]
-            for r in reservations:
-                lines.append(
-                    f"  - {r.date} {r.time} | {r.room} | {r.status} (ID: {r.reservation_id})"
-                )
-            return [TextContent(type="text", text="\n".join(lines))]
+            listing = await my_events(arguments.get("cancel_links"))
+            text = _format_events(listing, bool(arguments.get("include_past")))
+            return [TextContent(type="text", text=text)]
 
         elif name == "cancel_reservation":
             date = arguments.get("date") or ""
             reservation_id = arguments.get("reservation_id")
-            if not reservation_id and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            cancel_link = arguments.get("cancel_link")
+            if not (
+                cancel_link
+                or reservation_id
+                or re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)
+            ):
                 return [
                     TextContent(
                         type="text",
-                        text="Provide reservation_id, or date in YYYY-MM-DD format.",
+                        text=(
+                            "Provide cancel_link (library), reservation_id, or "
+                            "date in YYYY-MM-DD format."
+                        ),
                     )
                 ]
             result = await cancel_reservation(
                 date,
                 arguments.get("room_name"),
-                arguments["reason"],
+                arguments.get("reason"),
                 reservation_id=reservation_id,
+                cancel_link=cancel_link,
             )
-
-            if result.status == "cancelled":
-                return [TextContent(type="text", text=result.message)]
-            elif result.status == "needs_selection":
-                lines = [result.message]
-                for r in result.reservations:
-                    lines.append(f"  - {r.room} | {r.status} (ID: {r.reservation_id})")
-                lines.append(
-                    "\nCall cancel_reservation again with 'reservation_id' to specify which one."
-                )
-                return [TextContent(type="text", text="\n".join(lines))]
-            else:
-                return [TextContent(type="text", text=result.message)]
+            return [TextContent(type="text", text=_format_cancel(result, cancel_link))]
 
         elif name == "login":
             await auth_login(arguments["username"], arguments["password"])

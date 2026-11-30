@@ -1148,9 +1148,10 @@ wheels = [
 
 [[package]]
 name = "ucsd-study-room"
-version = "0.5.3"
+version = "0.6.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx" },
     { name = "keyring" },
     { name = "mcp" },
     { name = "packaging" },
@@ -1162,6 +1163,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
     { name = "keyring", specifier = ">=25.0" },
     { name = "mcp", specifier = ">=1.0,<2" },
     { name = "packaging", specifier = ">=23.0" },

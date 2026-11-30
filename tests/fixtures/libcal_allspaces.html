@@ -1,0 +1,2358 @@
+                    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- iid: 122 -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            
+            <link href="https://static-assets-us.libcal.com/bootstrap_25/bootstrap3_16.min.css" rel="stylesheet">
+    
+
+    <link href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+        <link href="https://static-assets-us.libcal.com/css_189/LibCal_public.min.css" rel="stylesheet">
+    <link href="https://static-assets-us.libcal.com/css_189/print.min.css" rel="stylesheet" media="print">
+    
+<script src="https://static-assets-us.libcal.com/jquery_16/jquery.min.js"></script>
+
+
+    <script src="https://static-assets-us.libcal.com/bootstrap_25/bootstrap3.min.js"></script>
+    <script src="https://static-assets-us.libcal.com/js_189/LibCal_public.min.js"></script>
+        <script>
+    springSpace.dateFormat = "dddd, MMMM D, YYYY";
+    springSpace.dateShortFormat = "MM/DD/YYYY";
+    springSpace.timeFormat = "h:mma";
+    springSpace.timezone = 'America/Los_Angeles';
+    springSpace.currency = "USD";
+
+    springSpace.language = 'en'; // en
+    springSpace.locale = 'en-US'; // en-US
+
+    springSpace.phpTimeFormat = 'g:ia';
+
+    springSpace.bootstrapAsset = 'https://static-assets-us.libcal.com/bootstrap_25/bootstrap3_16.min.css';
+    springSpace.publicCssAsset = 'https://static-assets-us.libcal.com/css_189/LibCal_public.min.css';
+    springSpace.adminCssAsset = 'https://static-assets-us.libcal.com/css_189/LibCal_admin.min.css';
+</script>
+    <meta name="robots" content="noindex, nofollow, noarchive">    <title>
+                                      Space Availability - 
+             -
+                Library Calendar -
+        The Library
+    </title>
+            <style>
+            #s-lc-public-banner {
+            padding: 0;
+            margin: auto;
+        }
+
+        .s-lc-public-footer {
+            margin: 0;
+        }
+
+                body > .s-lc-public-banner,
+        body > .s-lc-public-footer {
+            margin-left: 15px;
+            margin-right: 15px;
+        }
+
+        body > .s-lc-public-footer > .container {
+            width: auto;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        @media (min-width: 768px) {
+            body > .s-lc-public-banner,
+            body > .s-lc-public-footer {
+                width: 720px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        @media (min-width: 992px) {
+            body > .s-lc-public-banner,
+            body > .s-lc-public-footer {
+                width: 940px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            body > .s-lc-public-banner,
+            body > .s-lc-public-footer {
+                width: 1140px;
+            }
+        }
+    </style>
+            <link rel="stylesheet" href="https://static-assets-us.libcal.com/fullcalendar_16/fullcalendar.min.css"/>
+
+    <style>
+    .s-lc-eq-avail, .label-eq-avail, .s-lc-eq-period-available {
+        background: #00629B none !important;
+border-color: #00629B !important;
+    }
+
+    .s-lc-eq-avail:hover, .s-lc-eq-period-available:hover {
+        background: #B2BDB3 none !important;
+border-color: #B2BDB3 !important;
+    }
+
+    .s-lc-eq-pending, .label-eq-pending, .s-lc-eq-period-pending {
+        background: #FFCD00 none !important;
+border-color: #FFCD00 !important;
+    }
+
+    .s-lc-eq-checkout, .s-lc-eq-r-unavailable, .s-lc-eq-r-padding, .label-eq-unavailable, .s-lc-eq-period-booked {
+        background: #B6B1A9 linear-gradient(135deg, rgba(0,0,0,0.65) calc(25% - 0.5px), transparent calc(25% + 0.5px), transparent calc(50% - 0.5px), rgba(0,0,0,0.65) calc(50% + 0.5px), rgba(0,0,0,0.65) calc(75% - 0.5px), transparent calc(75% + 0.5px)) !important;
+border-color: #B6B1A9 !important;
+    }
+</style>
+
+    <style>
+        /* The below styles allow for scrolling of the space resource columns on the time grid */
+        #time_grid_cont .fc-scroller-harness:has(> .fc-scroller > table.fc-datagrid-body) {
+            overflow-x: auto;
+        }
+
+        #time_grid_cont .fc-scroller-harness:has(> .fc-scroller > table.fc-datagrid-body) > .fc-scroller {
+         min-width: max-content !important;
+        }
+
+        #time_grid_cont table.fc-datagrid-body {
+            table-layout: auto !important;
+            min-width: max-content !important;
+        }
+
+        #time_grid_cont table.fc-datagrid-body .fc-datagrid-cell-cushion {
+            overflow: visible;
+        }
+    </style>
+
+<style>
+    .s-lc-location-name {
+        font-size: 32px;
+    }
+</style>
+    <link rel="icon" type="image/x-icon" href="https://library.ucsd.edu/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300&family=Roboto+Flex:opsz,wght@8..144,100;8..144,400;8..144,500;8..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.ucsd.edu/cms/decorator-5/styles/teko.css">
+<script src="https://library.ucsd.edu/_files/site/js/draw-menu.js"></script>
+<script src="https://library.ucsd.edu/_files/_libapps/shared/campus-theme-v5.js"></script>
+<link rel="stylesheet" href="https://library.ucsd.edu/_files/_libapps/shared/campus-theme-v5.css">
+<link rel="stylesheet" href="https://library.ucsd.edu/_files/_libapps/libcal/look-feel.css">
+
+<script>
+$(document).ready( () => {
+    const $policy = $('<p>', {html: `Please be sure to review our <a href="https://library.ucsd.edu/visit/study-spaces/reserve-study-room.html" target="_blank">UCSD Library reservation policies</a> before proceeding with your reservation.`}) 
+    $('#text-toggle-container').parent().append($policy)
+});
+</script>
+
+<style>
+/* TESTING CODE. IF SUCCESSFUL WILL MOVE OVER TO STYLESHEET IN THE CMS  */
+div.s-lc-eq-success-section dl.s-lc-spacious-lines dt{
+ width: fit-content;
+}
+div.s-lc-eq-success-section dl.s-lc-spacious-lines dd{
+margin-left: 7em;
+}
+
+a.btn-info, div#s-lc-start-new-booking a.btn-primary{
+color: #fff;
+}
+.ui-datepicker-month{
+  height: fit-content;
+}
+</style>
+
+</head>
+<body id="equip_" class="s-lc-public s-lc-public-page-5">
+
+        <a class="s-lc-skiplink alert-info" href="/r/accessible?lid=&gid=">
+        Alternate page for screen reader Users
+    </a>
+
+<a id="s-lc-public-skiplink" class="s-lc-skiplink alert-info" href="#s-lc-public-title-area">Skip to Main Content</a>
+
+<div id="s-lc-public-cust-header" role="banner"><!-- CAMPUS LIKE HEADER -->
+<header id="hc-header" class="container">
+	<section class="layout-title d-none d-sm-block">
+		<div class="layout-container container">
+			<div class="w-50">
+				<a href="https://library.ucsd.edu/" class="title-header title-header-large">The Library</a>
+			</div>
+			<div class="w-50">
+				<a href="https://www.ucsd.edu/" class="title-logo">
+					<img alt="UC San Diego" src="https://library.ucsd.edu/_files/_libapps/shared/images/logo-ucsd-header.png">
+				</a>
+			</div>
+		</div>
+	</section>
+</header>
+<!-- /CAMPUS LIKE HEADER -->
+
+<!-- DESKTOP TOP-NAV -->
+<div id="top-nav" role="navigation">
+	<div class="container">
+		<!-- TOP-NAV SCRIPT -->
+		<script>draw_ucsd_nav(top_nav);</script>
+		<noscript>
+			<ul>
+				<li><a href="https://library.ucsd.edu/research-and-collections/index.html">Research &amp; Collections</a></li>
+				<li><a href="https://library.ucsd.edu/borrow-and-request/index.html">Borrow &amp; Request</a></li>
+				<li><a href="https://library.ucsd.edu/computing-and-technology/index.html">Computing &amp; Technology</a></li>
+				<li><a href="https://library.ucsd.edu/visit/index.html">Visit</a></li>
+				<li><a href="https://ucsd.libanswers.com/">Get Help</a></li>
+				<li><a href="https://library.ucsd.edu/about/index.html">About</a></li>
+				<li><a href="https://library.ucsd.edu/hours/index.html">Hours</a></li>
+			</ul>
+		</noscript>
+		<!-- /TOP-NAV SCRIPT -->
+	</div>
+</div>
+<!-- /DESKTOP TOP-NAV -->
+
+<!-- MOBILE TOP-NAV -->
+<div id="mtn-side-nav" aria-hidden="true">
+	<script>draw_ucsd_nav_dec5mobile(top_nav);</script>
+</div>
+<div id="mtn-overlay" onclick="closeNav()" aria-hidden="true"></div>
+<div id="mtn-control" aria-hidden="true">
+	<button onclick="openNav()"><i class="fa fa-bars"></i> MENU</button>
+	<img alt="UC San Diego" class="img-responsive mtn-logo" src="https://library.ucsd.edu/_files/_libapps/shared/images/logo-ucsd-footer.png">
+</div>
+<!-- /MOBILE TOP-NAV --></div>
+<div class="container">
+
+    <div id="s-lc-public-bc" class="row">
+        <div class="col-md-12">
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb">
+                    <li class=""><a href="https://library.ucsd.edu">The Library</a></li>
+
+                    <li class="s-lc-desktop-only"><a href="https://ucsd.libcal.com" >Library Calendar</a></li>
+
+                    
+                                            <li class="active s-lc-desktop-only" aria-current="page">                  Space Availability - 
+            </li>
+                    
+                                        </ol>
+            </nav>
+        </div>
+    </div>
+
+    <noscript>
+        <div class="alert alert-danger" id="noscript">Your browser has javascript disabled. Without javascript some functions will not work.</div>
+    </noscript>
+
+    <main aria-label="Main Content">
+        <div id="s-lc-public-title-area">
+                            
+                                    </div>
+
+            <div id="s-lc-public-main" class="s-lc-public-main">
+        <div id="s-lc-public-page-content" class="row">
+            
+            <div id="col1" class="col-md-12 center" >
+                                    <div id="s-lc-eq-navform" class="s-lc-spaces-setup-info">
+                        <h1 class="sr-only">                  Space Availability - 
+            </h1>
+
+                        
+                        <div class="form-inline" role="search">
+                                                        <input type="hidden" name="page" id="page" value="1">
+                            <input type="hidden" name="type" id="type" value="2">
+
+                                                            <div class="form-group form-group-sm">
+                                    <label class="hidden-sm" for="lid">Building</label>
+                                    <select class="form-control" name="lid" id="lid" aria-label="Building">
+                                        
+                                                                                    <option value="11273" >Geisel Library</option>
+
+                                                                                                                                <option value="11274" >WongAvery Library</option>
+
+                                                                                    
+                                                                                    <option value="0" selected="selected">
+                                                View All Locations
+                                            </option>
+                                                                            </select>
+                                </div>
+                                                            
+                            <div class="form-group form-group-sm">
+                                <label class="hidden-sm" for="capacity">
+                                    Number of Seats
+                                </label>
+
+                                <select class="form-control" name="capacity" id="capacity" aria-label="Number of Seats">
+                                    
+                                                                            <option value="0">
+                                            All Spaces
+                                        </option>
+                                    
+                                    
+                                                                            <option value="1">
+                                            Single Seat Space
+                                        </option>
+                                                                            <option value="2">
+                                            Space For 2-4 people
+                                        </option>
+                                                                            <option value="3">
+                                            Space For 5-8 people
+                                        </option>
+                                                                            <option value="4">
+                                            Space For 8+ people
+                                        </option>
+                                                                    </select>
+                            </div>
+
+                                                                                 </div>
+                    </div>
+                
+                
+                
+                <div id="s-lc-window-limit-warning" class="alert alert-info mt-2 mb-0" role="alert" style="display: none;">
+    You have reached the end of the bookable window. No availability will be shown past this point.
+</div>
+
+                <div id="time_grid_cont" class="s-lc-spaces-time-grid s-lc-spaces-setup-info" role="region" aria-label="Availability calendar" aria-describedby="s-lc-time-grid-desc" data-suppress-grid="true">
+                    <p id="s-lc-time-grid-desc" class="sr-only">Interactive availability calendar. Use the navigation buttons to browse dates. An accessible alternative is available below.</p>
+                    <div id="s-lc-date-status" class="sr-only" role="status"></div>
+                        <div class="alert alert-warning">
+        Please note, due to the amount of data being loaded, this page can be slow to load. For a faster view, limit your search to a specific Location.
+    </div>
+
+            <div id="s-lc-11273" class="s-lc-time-grid-location mb-4" data-lid="11273" style="display: none;">
+            <h1 class="s-lc-location-name">Geisel Library Spaces</h1>
+
+            <div id="s-lc-time-grid-11273">
+            </div>
+
+            <div class="s-lc-time-grid-legend">
+                <span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="Slot is available, click to book!"><span class="label label-eq-avail">&nbsp;&nbsp;</span> Available</span>
+<span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="Your pending booking."><span class="label label-eq-pending">&nbsp;&nbsp;</span> Your Booking</span>
+<span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="This slot is unavailable for starting a new booking. Bookings may occasionally extend into this slot."><span class="label label-eq-unavailable">&nbsp;&nbsp;</span> Unavailable/Padding</span>            </div>
+        </div>
+            <div id="s-lc-11274" class="s-lc-time-grid-location mb-4" data-lid="11274" style="display: none;">
+            <h1 class="s-lc-location-name">WongAvery Library Spaces</h1>
+
+            <div id="s-lc-time-grid-11274">
+            </div>
+
+            <div class="s-lc-time-grid-legend">
+                <span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="Slot is available, click to book!"><span class="label label-eq-avail">&nbsp;&nbsp;</span> Available</span>
+<span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="Your pending booking."><span class="label label-eq-pending">&nbsp;&nbsp;</span> Your Booking</span>
+<span class="label-eq-cont" data-toggle="tooltip" data-placement="top" title="This slot is unavailable for starting a new booking. Bookings may occasionally extend into this slot."><span class="label label-eq-unavailable">&nbsp;&nbsp;</span> Unavailable/Padding</span>            </div>
+        </div>
+                    </div>
+
+                <div id="s-lc-eq-form-box" class="s-lc-spaces-setup-info" style="display: none;" role="region" aria-label="booking form" aria-live="polite">
+                    <form id="s-lc-eq-form-times" class="form-horizontal" method="post" autocomplete="off">
+                        <fieldset>
+                            <div id="s-lc-eq-bwell" class="well" tabindex="0">&nbsp;</div>
+                            <div id="s-lc-eq-bform-inner" class="col-sm-offset-5">
+                                <button class="btn btn-primary" name="submit_times" id="submit_times">Submit Times</button>&nbsp;
+                                                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+
+                <div id="s-lc-eq-form" style="clear:both; display: none;" role="region" aria-live="polite" aria-label="Booking details"></div>
+
+                <div id="s-lc-eq-errors" class="alert alert-danger" style="display: none;" role="region" aria-live="polite" aria-label="Error encountered"></div>
+
+                <div id="s-lc-eq-success" style="display: none;" role="region" aria-live="polite" aria-labelledby="s-lc-eq-success-title">
+                    <span id="s-lc-eq-success-title" class="sr-only">
+                        Success                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    </main>
+</div>
+
+<footer id="s-lc-public-footer" class="s-lc-public-footer">
+    <div class="container">
+        <div id="s-lc-public-footer-brand">
+    <span title="libcal-us-3">Powered by</span> <a href="https://www.springshare.com" class="s-lc-link-in-text">Springshare</a>.
+</div>
+
+<div id="s-lc-public-footer-rights">
+    All rights reserved.
+</div>
+
+    <div id="s-lc-footer-support-link">
+        <a href="mailto:lib-itsd@ucsd.edu">Report a tech support issue.</a>
+    </div>
+
+                <div id="s-lc-public-footer-print-link">
+        View this page in a format suitable for
+        <a href="/r/accessible?lid=&gid=" class="s-lc-link-in-text">
+            screen-readers and keyboard-only users
+        </a>
+    </div>
+
+        <div id="s-lc-public-footer-admin-links" role="navigation" aria-label="Admin Footer">
+                            <a id="s-lc-sign-in" href="https://ucsd.libapps.com/libapps/login.php?site_id=4199&amp;target=">Login to LibApps</a>
+                    </div>
+
+        <div class="s-lc-public-footer-actions">
+    
+<div id="s-lc-language">
+    <select id="s-lc-language-selector" aria-label="Select Language">
+                <option value="ca" >català</option>
+                <option value="cy" >Cymraeg</option>
+                <option value="en" selected>English</option>
+                <option value="es" >español</option>
+                <option value="fr" >français</option>
+                <option value="ga" >Irish</option>
+                <option value="ja" >日本語 Nihongo</option>
+                <option value="nl" >Nederlands</option>
+                <option value="sl" >slovenski jezik</option>
+                <option value="vi" >Tiếng Việt</option>
+                <option value="zh" >中文 Zhōngwén</option>
+            </select>
+</div>
+</div>
+    </div>
+</footer>
+
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-YWRJ9Y5ZE5"></script>
+<script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag(){dataLayer.push(arguments);}
+	gtag('js', new Date());
+	gtag('config', 'G-YWRJ9Y5ZE5');
+</script>
+<script>
+	// SITEIMPROVE
+	(function(){var sz=document.createElement('script');sz.type='text/javascript';sz.async=true;sz.src='https://siteimproveanalytics.com/js/siteanalyze_8343.js';var s=document.getElementsByTagName('script')[0];s.parentNode.insertBefore(sz,s);})();
+</script>
+
+<div id="s-lc-public-cust-footer"><!-- CAMPUS LIKE FOOTER -->
+<footer id="hc-footer">
+	<section class="container">
+		<div class="row">
+			<div class="col-sm-8">
+				<p>
+					<span>UC San Diego 9500 Gilman Dr. La Jolla, CA 92093 (858) 534-2230</span><br>
+				<span>Copyright © <span class="footer-copyright-year">2020</span> Regents of the University of California. All rights reserved.</span>
+				</p>
+				<ul class="footer-links">
+					<li><a href="https://accessibility.ucsd.edu/report-a-concern/index.html">Accessibility</a></li>
+					<li><a href="https://ucsd.edu/about/privacy-policy.html">Privacy Policy</a></li>
+					<li><a href="https://ucsd.edu/about/terms-of-use.html">Terms of Use</a></li>
+					<li><a href="https://library.ucsd.edu/ask-us/library-suggestions.html">Give Feedback</a></li>
+				</ul>
+
+			</div>
+			<div class="col-sm-4">
+				<a href="https://www.ucsd.edu/" class="cd-footer-logo">
+					<img alt="UC San Diego" class="img-responsive footer-logo" src="https://library.ucsd.edu/_files/_libapps/shared/images/logo-ucsd-footer.png">
+				</a>
+			</div>
+		</div>
+	</section>
+</footer>
+<!-- /CAMPUS LIKE FOOTER --></div>
+                <script defer src="https://static-assets-us.libcal.com/fullcalendar_16/fullcalendar.min.js"></script>
+        <script defer src="https://static-assets-us.libcal.com/js_189/datepicker.min.js"></script>
+    <link rel="stylesheet" href="https://static-assets-us.libcal.com/css_189/datepicker.min.css"/>
+
+    <script>
+    var springyFullCalendar = {
+        commonOptions: {
+            schedulerLicenseKey: '0391239527-fcs-1659132663',
+            now: '2026\u002D11\u002D26\u002013\u003A49',
+            nowIndicator: true,
+            scrollTime: '12\u003A00\u003A00',
+            lazyFetching: false,
+            locale: springSpace.language,
+            themeSystem: 'bootstrap',
+            eventTextColor: '#222',
+            eventDisplay: 'block',
+            eventOrder: 'start,duration,allDay,title', // https://fullcalendar.io/docs/eventOrder
+            moreLinkClick: 'day',
+            bootstrapFontAwesome: {
+                goToDate: 'fa-calendar',
+                goToNextAvailable: 'fa-fast-forward',
+                refresh: 'fa-refresh',
+            },
+            navLinks: true, // https://fullcalendar.io/docs/navLinks
+            resourceOrder: false, // https://fullcalendar.io/docs/resourceOrder
+            stickyHeaderDates: false, // https://fullcalendar.io/docs/stickyHeaderDates && https://github.com/springshare/LibCal/issues/11801
+            views: {
+                day: {
+                    dayHeaderFormat: 'dddd',
+                    titleFormat: springSpace.dateFormat,
+                },
+                week: {
+                    dayHeaderFormat: 'ddd,\u0020MMM\u0020D',
+                    titleFormat: springSpace.dateFormat,
+                },
+                month: {
+                    titleFormat: 'MMMM\u0020YYYY',
+                    dayCellContent: function (info) {
+                        // regardless of language, show the day as a number with no extra characters
+                        return info.date.getDate();
+                    },
+                },
+            },
+        },
+        timelineOptions: {
+            height: 'auto',
+            refetchResourcesOnNavigate: false,
+            eventOverlap: false,
+            displayEventTime: false,
+            slotDuration: '00\u003A30',
+            titleFormat: springSpace.dateFormat,
+            views: {
+                timelineSingleDay: {
+                    type: 'resourceTimeline',
+                    buttonText: 'Day\u0020View',
+                    duration: {days: 1},
+                    slotLabelFormat: springSpace.timeFormat,
+                },
+                timelineHourlyShort: {
+                    type: 'resourceTimeline',
+                    duration: {days: 3},
+                    slotLabelFormat: [springSpace.dateFormat, springSpace.timeFormat],
+                },
+                timelineHourlyLong: {
+                    type: 'resourceTimeline',
+                    duration: {days: 7},
+                    slotLabelFormat: [springSpace.dateFormat, springSpace.timeFormat],
+                },
+                timelineDailyLong: {
+                    type: 'resourceTimeline',
+                    slotDuration: '24:00',
+                    duration: {days: 28},
+                    slotLabelFormat: ['dd D'],
+                    nowIndicator: false
+                },
+                resourceTimeGridWeek: {
+                    buttonText: 'Week\u0020View',
+                    slotLabelFormat: springSpace.timeFormat,
+                },
+            },
+        },
+        publicTexts: {
+            allDay: 'All\u0020Day',
+            available: 'Available',
+            dayGridMonth: 'Month',
+            dayGridWeek: 'Agenda',
+            goToDate: 'Go\u0020To\u0020Date',
+            goToNextAvailable: 'Next\u0020Available',
+            next: 'Next',
+            prev: 'Previous',
+            timeGridDay: 'Day',
+            timeGridWeek: 'Week',
+            today: 'Today',
+            unavailable: 'Unavailable\/Padding',
+            yourBooking: 'Your\u0020Booking',
+            listWeek: 'Week\u0020List',
+        },
+        adminTexts: {
+            goToDate: 'Go\u0020To\u0020Date',
+            refresh: 'Refresh',
+            prev: 'Previous',
+            next: 'Next',
+            today: 'Today',
+            week: 'Week',
+            month: 'Month',
+            day: 'Day',
+            dayGridWeek: 'Agenda',
+            allDay: 'All\u0020Day',
+            atLocation: '\u0025title\u0025\u0020at\u0020\u0025location\u0025',
+        },
+    };
+
+    // placeholder for dynamic content boxes with a full calendar
+    var calendarList = {};
+
+    function reRenderCalendarList() {
+        for (var calId in calendarList) {
+            calendarList[calId].render();
+        }
+    }
+</script>
+<script defer src="https://static-assets-us.libcal.com/js_189/direct/full-calendar-common.min.js"></script>
+        <script>
+        var springLang = {
+            eq_js_until_det: 'until...',
+            eq_js_rem_pending: 'Remove\u0020Pending\u0020Booking',
+            eq_js_cart_tt: 'Create\u0020a\u0020shopping\u0020cart\u0020with\u0020these\u0020space\u0020bookings,\u0020and\u0020go\u0020to\u0020equipment\u0020booking\u0020page\u0020to\u0020add\u0020more\u0020items\u0020to\u0020the\u0020cart.',
+            eq_js_isRequired: 'is\u0020required\u0021',
+            eq_js_date_changed: 'Date\u0020changed\u0020to\u0020\u0025date\u0025',
+        };
+    </script>
+
+    <script defer src="https://static-assets-us.libcal.com/js_189/direct/public/equipment/common.min.js"></script>
+    <script defer src="https://static-assets-us.libcal.com/js_189/direct/public/equipment/spaces.min.js"></script>
+    <script defer src="https://static-assets-us.libcal.com/js_189/direct/public/equipment/session.min.js"></script>
+    <script>
+        var pendingRoomBookings = [];
+        var pendingBookingNextId = 1;
+        var pendingBookingsBlowAwayCart = false;
+
+        function addError(msg, id) {
+            jQuery(".s-lc-eq-" + id).addClass("has-error").find(".form-control").attr("aria-invalid", true);
+            jQuery(".s-lc-eq-" + id).find(".s-lc-eq-flab").append('<div class="error-message">' + msg + "</div>");
+            jQuery("#" + id).focus();
+            return false;
+        }
+
+        function removeErrors() {
+            jQuery(".s-lc-eq-q").removeClass("has-error").find(".error-message").remove();
+        }
+
+        function agreeToTermsAndConditions() {
+            jQuery("#bform-terms-container").hide();
+            jQuery("#bform-form-container").show();
+
+            scrollAndFocusOnElement('#s-lc-bform-help');
+
+            return false;
+        }
+
+        function toggleSubmitButton() {
+            var isTermsAgreedTo = jQuery(this).is(':checked');
+            jQuery('#btn-form-submit').prop('disabled', !isTermsAgreedTo);
+        }
+
+        function preFormValidationAndPayload() {
+            removeErrors();
+            jQuery("#s-lc-eq-errors").hide();
+
+            if (!isVisibleFieldsValid()) {
+                return false;
+            }
+
+            if ((typeof customFormValidation === 'function') && !customFormValidation()) {
+                return false;
+            }
+
+            pageBusyBegin("#btn-form-submit");
+
+            var formElement = '#s-lc-eq-bform';
+            var bookings = preparePendingBookingsPayload();
+            var bookingsPayload = JSON.stringify(bookings);
+
+            springyCommon.appendHiddenInput('bookings', bookingsPayload, formElement);
+            springyCommon.appendHiddenInput('returnUrl', springySpaces.getReturnUrl(), formElement);
+            springyCommon.appendHiddenInput('pickupHolds', jQuery('#s-lc-pickup-holds').val(), formElement);
+            springyCommon.appendHiddenInput('method', springyPage.bookingMethod, formElement);
+
+            return true;
+        }
+
+        function bookingSuccessCallback(data) {
+            pageBusyEnd("#btn-form-submit");
+            if (data.error) {
+                jQuery("#s-lc-eq-errors").html(data.error).show();
+                return;
+            }
+
+            jQuery('#s-lc-eq-form, .s-lc-spaces-setup-info').hide();
+            jQuery('#s-lc-eq-success').html(data.html).show().focus();
+
+            springySession.clear();
+
+            return;
+        }
+
+        function bookingErrorCallback(xhr) {
+            pageBusyEnd("#btn-form-submit");
+
+            var errorMessage = ajaxErrorGetText(xhr);
+            jQuery('#s-lc-eq-errors').html(errorMessage).show().focus();
+        }
+
+        function submitPendingTimes() {
+            var payload = {
+                patron: springySpaces.patron,
+                patronHash: springySpaces.patronHash,
+                returnUrl: springySpaces.getReturnUrl(),
+                bookings: preparePendingBookingsPayload(),
+                method: springyPage.bookingMethod,
+            };
+
+            pageBusyBegin("#submit_times");
+
+            jQuery.ajax({
+                type: 'post',
+                url: '/ajax/space/times',
+                data: payload,
+                dataType: 'json',
+            })
+            .always(function () {
+                pageBusyEnd("#submit_times");
+            })
+            .done(function(data) {
+                if (data.redirect) {
+                    // redirect to libauth checkout page
+                    window.location = data.redirect;
+                    return;
+                }
+
+                // hide a bunch of stuff
+                jQuery('.s-lc-spaces-setup-info').hide();
+
+                // setup booking form + terms html
+                jQuery("#s-lc-eq-form").html(data.html).show();
+                springyCommon.setupCustomRequiredValidation();
+
+                // scroll to the top of the page
+                window.scrollTo(0, 0);
+            })
+            .fail(ajaxErrorHandler);
+
+            return false;
+        }
+
+        function makeCartAndGoToEquipPage() {
+            // we only allow user to do this if all the room bookings start at the same time
+            if (pendingRoomBookings.length > 1) {
+                var startTime = pendingRoomBookings[0].start;
+                for (var i = 1; i < pendingRoomBookings.length; i++) {
+                    var bookingInfo = pendingRoomBookings[i];
+                    if (!bookingInfo.start.isSame(startTime)) {
+                        errorAlert('You can only create an Equipment Cart if all your room bookings begin at the same time.');
+                        return false;
+                    }
+                }
+            }
+
+            var payload = {
+                blowAwayCart: pendingBookingsBlowAwayCart,
+                returnUrl: springySpaces.getReturnUrl(),
+                bookings: preparePendingBookingsPayload(),
+                method: springyPage.bookingMethod,
+            };
+
+            workingAlert();
+
+            jQuery.ajax({
+                type: 'post',
+                url: "/ajax/space/createcart",
+                data: payload,
+                dataType: 'json',
+            })
+            .always(function (data) {
+                stopAlert();
+            })
+            .done(function(data) {
+                if (data.success) {
+                    // redirect to new page
+                    window.location = data.redirect;
+                } else if (data.hasItems) {
+                    errorAlert("Cart already has items in it. If you click the shopping cart again, the existing items in the cart will be replaced by the selected rooms.");
+                    pendingBookingsBlowAwayCart = true;
+                } else {
+                    errorAlert(data.error);
+                }
+            })
+            .fail(ajaxErrorHandler);
+
+            return false;
+        }
+
+        function changeBookingTimes() {
+            // show the old form box + availability grid
+            jQuery('.s-lc-spaces-setup-info').show();
+
+            // hide the terms + booking form
+            jQuery('#s-lc-eq-form, #s-lc-eq-errors').hide();
+
+            return false;
+        }
+
+        function getSpaceResourceContent(info) {
+            var html = '';
+            var resourceData = info.resource.extendedProps;
+            var resourceId = springyPage.isSeatBooking ? resourceData.seatId : resourceData.eid;
+            var title  = escapeHtml(info.fieldValue);
+
+            if (resourceData.hasInfo) {
+                html += '<a href="#" class="s-lc-item-more-info" data-eid="' + resourceId + '"' +
+                    ' aria-label="Click\u0020for\u0020more\u0020info\u0020about ' + title + '">' +
+                    '<span class="s-lc-info-label">Info</span>' +
+                    '</a>';
+            }
+
+            var additionalClasses = '';
+            var additionalIcons = '';
+            var filterIds = resourceData.filterIds || [];
+
+            for (var i = 0; i < filterIds.length; i++) {
+                var filterId = filterIds[i];
+                if (filterId in springyPage.searchFilters) {
+                    var filter = springyPage.searchFilters[filterId];
+
+                    additionalClasses += ' s-lc-filter-' + filterId;
+                    additionalIcons += ' <i class="fa ' + filter.icon + ' fa-lg" aria-hidden="true"></i>';
+                }
+            }
+
+            var resourceLabel = '<span class="fc-cell-text' + additionalClasses + '">' + title + additionalIcons + '</span>';
+
+            if (resourceData.url !== undefined) {
+                html += '<a href="' + resourceData.url + '">' + resourceLabel + '</a>';
+            } else {
+                html += resourceLabel;
+            }
+
+            return {
+                html: html,
+            };
+        }
+
+        jQuery(function () {
+            springyPublic.registerClearBackForwardCache();
+
+            jQuery('#lid').on('change', goToPageForLocation);
+            jQuery('#gid').on('change', goToPageForGroup);
+
+            jQuery('#eq_cart').on('click', makeCartAndGoToEquipPage);
+
+            jQuery('#s-lc-eq-form-times').on('submit', submitPendingTimes);
+        });
+    </script>
+
+
+    <script defer src="https://static-assets-us.libcal.com/js_189/direct/public/equipment/spaces-all-locations.min.js"></script>
+        <script>
+        var springyPage = {
+            wantAlternatingBackground: false,
+            timelineOptions: {
+                resourceAreaWidth: '33%',
+                initialView: "timelineSingleDay",
+            },
+            itemNotSetValue: -1,
+            isSeatBooking: false,
+            seatId: 0,
+            zoneId: 0,
+            filterIds: [],
+            isDailyBookings: false,
+            availabilityNotSetValue: -1,
+            locationHasEquipment: false,
+            locationIdsWithEquipment: [],
+            locationIds: [11273,11274],
+            language: {
+                resourceColumnLabel: 'Room\/Space',
+                infoLabel: 'Info',
+                clickMoreInfoLabel: 'Click\u0020for\u0020more\u0020info\u0020about',
+            },
+            returnUrl: '',
+            pageIndex: 0,
+            pageSize: 18,
+            bookingMethod: 17,
+        };
+
+        var resourcesLocationIdMap = [];
+        var resourceNameIdMap = [];
+                    var resources = [];
+                                                                        resources.push({
+    id: "eid_102827",
+    title: "Geisel\u00201040\u003A\u00201st\u0020Floor\u0020West",
+    url: "/space/102827",
+    eid: 102827,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 5,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_1040.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_102827"] = "Geisel\u00201040\u003A\u00201st\u0020Floor\u0020West";
+                                            resources.push({
+    id: "eid_103886",
+    title: "Geisel\u00201041\u003A\u00201st\u0020Floor\u0020West",
+    url: "/space/103886",
+    eid: 103886,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_1041.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103886"] = "Geisel\u00201041\u003A\u00201st\u0020Floor\u0020West";
+                                            resources.push({
+    id: "eid_103887",
+    title: "Geisel\u00201042\u003A\u00201st\u0020Floor\u0020West",
+    url: "/space/103887",
+    eid: 103887,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_1042.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103887"] = "Geisel\u00201042\u003A\u00201st\u0020Floor\u0020West";
+                                            resources.push({
+    id: "eid_103888",
+    title: "Geisel\u00201045\u003A\u00201st\u0020Floor\u0020West",
+    url: "/space/103888",
+    eid: 103888,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_1045.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103888"] = "Geisel\u00201045\u003A\u00201st\u0020Floor\u0020West";
+                                            resources.push({
+    id: "eid_103892",
+    title: "Geisel\u00202070\u003A\u00202nd\u0020Floor\u0020East",
+    url: "/space/103892",
+    eid: 103892,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_2070.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103892"] = "Geisel\u00202070\u003A\u00202nd\u0020Floor\u0020East";
+                                            resources.push({
+    id: "eid_103893",
+    title: "Geisel\u00202071\u003A\u00202nd\u0020Floor\u0020East",
+    url: "/space/103893",
+    eid: 103893,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_2071.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103893"] = "Geisel\u00202071\u003A\u00202nd\u0020Floor\u0020East";
+                                            resources.push({
+    id: "eid_103894",
+    title: "Geisel\u00202072\u003A\u00202nd\u0020Floor\u0020East",
+    url: "/space/103894",
+    eid: 103894,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 8,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_2072.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103894"] = "Geisel\u00202072\u003A\u00202nd\u0020Floor\u0020East";
+                                            resources.push({
+    id: "eid_102823",
+    title: "Geisel\u00202096A\u003A\u00202nd\u0020Floor\u0020East",
+    url: "/space/102823",
+    eid: 102823,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_2096A.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_102823"] = "Geisel\u00202096A\u003A\u00202nd\u0020Floor\u0020East";
+                                            resources.push({
+    id: "eid_103889",
+    title: "Geisel\u00202096B\u003A\u00202nd\u0020Floor\u0020East",
+    url: "/space/103889",
+    eid: 103889,
+    gid: 35688,
+    lid: 11273,
+    grouping: "Geisel\u0020Floors\u00201\u0020\u0026\u00202\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_2096B.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103889"] = "Geisel\u00202096B\u003A\u00202nd\u0020Floor\u0020East";
+                                                                                                                                        resources.push({
+    id: "eid_103054",
+    title: "Geisel\u0020518\u003A\u00205th\u0020Floor",
+    url: "/space/103054",
+    eid: 103054,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_518.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103054"] = "Geisel\u0020518\u003A\u00205th\u0020Floor";
+                                            resources.push({
+    id: "eid_103055",
+    title: "Geisel\u0020519\u003A\u00205th\u0020Floor",
+    url: "/space/103055",
+    eid: 103055,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_519.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103055"] = "Geisel\u0020519\u003A\u00205th\u0020Floor";
+                                            resources.push({
+    id: "eid_103056",
+    title: "Geisel\u0020521\u003A\u00205th\u0020Floor",
+    url: "/space/103056",
+    eid: 103056,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_521.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103056"] = "Geisel\u0020521\u003A\u00205th\u0020Floor";
+                                            resources.push({
+    id: "eid_103057",
+    title: "Geisel\u0020522\u003A\u00205th\u0020Floor",
+    url: "/space/103057",
+    eid: 103057,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_522.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103057"] = "Geisel\u0020522\u003A\u00205th\u0020Floor";
+                                            resources.push({
+    id: "eid_103058",
+    title: "Geisel\u0020618\u003A\u00206th\u0020Floor",
+    url: "/space/103058",
+    eid: 103058,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_618_b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103058"] = "Geisel\u0020618\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103059",
+    title: "Geisel\u0020619\u003A\u00206th\u0020Floor",
+    url: "/space/103059",
+    eid: 103059,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_619_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103059"] = "Geisel\u0020619\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103060",
+    title: "Geisel\u0020620\u003A\u00206th\u0020Floor",
+    url: "/space/103060",
+    eid: 103060,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_620_b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103060"] = "Geisel\u0020620\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103061",
+    title: "Geisel\u0020622\u003A\u00206th\u0020Floor",
+    url: "/space/103061",
+    eid: 103061,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_622_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103061"] = "Geisel\u0020622\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103062",
+    title: "Geisel\u0020623\u003A\u00206th\u0020Floor",
+    url: "/space/103062",
+    eid: 103062,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_623_b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103062"] = "Geisel\u0020623\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103063",
+    title: "Geisel\u0020624\u003A\u00206th\u0020Floor",
+    url: "/space/103063",
+    eid: 103063,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_624_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103063"] = "Geisel\u0020624\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103064",
+    title: "Geisel\u0020625\u003A\u00206th\u0020Floor",
+    url: "/space/103064",
+    eid: 103064,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_625_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103064"] = "Geisel\u0020625\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103065",
+    title: "Geisel\u0020626\u003A\u00206th\u0020Floor",
+    url: "/space/103065",
+    eid: 103065,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_626_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103065"] = "Geisel\u0020626\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103066",
+    title: "Geisel\u0020627\u003A\u00206th\u0020Floor",
+    url: "/space/103066",
+    eid: 103066,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_627_b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103066"] = "Geisel\u0020627\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103067",
+    title: "Geisel\u0020629\u003A\u00206th\u0020Floor",
+    url: "/space/103067",
+    eid: 103067,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_629_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103067"] = "Geisel\u0020629\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103068",
+    title: "Geisel\u0020630\u003A\u00206th\u0020Floor",
+    url: "/space/103068",
+    eid: 103068,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_630_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103068"] = "Geisel\u0020630\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103069",
+    title: "Geisel\u0020631\u003A\u00206th\u0020Floor",
+    url: "/space/103069",
+    eid: 103069,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_631_a.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103069"] = "Geisel\u0020631\u003A\u00206th\u0020Floor";
+                                            resources.push({
+    id: "eid_103070",
+    title: "Geisel\u0020718\u003A\u00207th\u0020Floor",
+    url: "/space/103070",
+    eid: 103070,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_718.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103070"] = "Geisel\u0020718\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_103073",
+    title: "Geisel\u0020719\u003A\u00207th\u0020Floor",
+    url: "/space/103073",
+    eid: 103073,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_719.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103073"] = "Geisel\u0020719\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_103074",
+    title: "Geisel\u0020720\u003A\u00207th\u0020Floor",
+    url: "/space/103074",
+    eid: 103074,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_720.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103074"] = "Geisel\u0020720\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_103071",
+    title: "Geisel\u0020721\u003A\u00207th\u0020Floor",
+    url: "/space/103071",
+    eid: 103071,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 16,
+    hasInfo: true,
+    thumbnail: "https://d68g328n4ug0e.cloudfront.net/misc/122/eq/item/2025_09_08_08_19_02.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103071"] = "Geisel\u0020721\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_103075",
+    title: "Geisel\u0020722\u003A\u00207th\u0020Floor",
+    url: "/space/103075",
+    eid: 103075,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_722.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103075"] = "Geisel\u0020722\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_81635",
+    title: "Geisel\u0020723\u003A\u00207th\u0020Floor",
+    url: "/space/81635",
+    eid: 81635,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_723.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_81635"] = "Geisel\u0020723\u003A\u00207th\u0020Floor";
+                                            resources.push({
+    id: "eid_81636",
+    title: "Geisel\u0020724\u003A\u00207th\u0020Floor",
+    url: "/space/81636",
+    eid: 81636,
+    gid: 35689,
+    lid: 11273,
+    grouping: "Geisel\u0020Tower\u0020Study\u0020Rooms\u0020\u0028Floors\u00205\u002D7\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/gsr_724.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_81636"] = "Geisel\u0020724\u003A\u00207th\u0020Floor";
+                                                                                                                                        resources.push({
+    id: "eid_142340",
+    title: "Geisel\u0020Service\u0020Hub\u0020Room\u00201",
+    url: "/space/142340",
+    eid: 142340,
+    gid: 35687,
+    lid: 11273,
+    grouping: "Geisel\u0020Service\u0020Hub\u0020Rooms\u0020\u00282nd\u0020floor\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_142340"] = "Geisel\u0020Service\u0020Hub\u0020Room\u00201";
+                                            resources.push({
+    id: "eid_142341",
+    title: "Geisel\u0020Service\u0020Hub\u0020Room\u00203",
+    url: "/space/142341",
+    eid: 142341,
+    gid: 35687,
+    lid: 11273,
+    grouping: "Geisel\u0020Service\u0020Hub\u0020Rooms\u0020\u00282nd\u0020floor\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_142341"] = "Geisel\u0020Service\u0020Hub\u0020Room\u00203";
+                                            resources.push({
+    id: "eid_142342",
+    title: "Geisel\u0020Service\u0020Hub\u0020Room\u00204",
+    url: "/space/142342",
+    eid: 142342,
+    gid: 35687,
+    lid: 11273,
+    grouping: "Geisel\u0020Service\u0020Hub\u0020Rooms\u0020\u00282nd\u0020floor\u0029",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_142342"] = "Geisel\u0020Service\u0020Hub\u0020Room\u00204";
+                                                                                                                                        resources.push({
+    id: "eid_213229",
+    title: "Student\u0020Community\u0020Space\u003A\u0020Geisel\u0020Room\u00201044",
+    url: "/space/213229",
+    eid: 213229,
+    gid: 49821,
+    lid: 11273,
+    grouping: "Student\u0020Community\u0020Space",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 8,
+    hasInfo: true,
+    thumbnail: "https://d68g328n4ug0e.cloudfront.net/misc/122/eq/item/2025_09_25_12_02_09.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_213229"] = "Student\u0020Community\u0020Space\u003A\u0020Geisel\u0020Room\u00201044";
+                                                                                                                                        resources.push({
+    id: "eid_176274",
+    title: "Sensory\u0020Space\u003A\u0020Geisel\u0020Room\u00201043",
+    url: "/space/176274",
+    eid: 176274,
+    gid: 43186,
+    lid: 11273,
+    grouping: "Sensory\u0020Room",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 1,
+    hasInfo: true,
+    thumbnail: "https://d68g328n4ug0e.cloudfront.net/misc/122/eq/item/2025_05_29_12_56_46.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_176274"] = "Sensory\u0020Space\u003A\u0020Geisel\u0020Room\u00201043";
+                                                                                                                                        resources.push({
+    id: "eid_235437",
+    title: "Video\u0020Conferencing\u0020Booth\u00201",
+    url: "/space/235437",
+    eid: 235437,
+    gid: 53162,
+    lid: 11273,
+    grouping: "Video\u0020Conferencing\u0020Booths",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 1,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/Video-Conference-Booth-2b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_235437"] = "Video\u0020Conferencing\u0020Booth\u00201";
+                                            resources.push({
+    id: "eid_235438",
+    title: "Video\u0020Conferencing\u0020Booth\u00202",
+    url: "/space/235438",
+    eid: 235438,
+    gid: 53162,
+    lid: 11273,
+    grouping: "Video\u0020Conferencing\u0020Booths",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 1,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/Video-Conference-Booth-2b.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_235438"] = "Video\u0020Conferencing\u0020Booth\u00202";
+                                                                                                                                                                            resourcesLocationIdMap[11273] = resources;
+                    var resources = [];
+                                                                                                    resources.push({
+    id: "eid_102829",
+    title: "WongAvery\u0020105\u003A\u00201st\u0020Floor",
+    url: "/space/102829",
+    eid: 102829,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_105.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_102829"] = "WongAvery\u0020105\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103857",
+    title: "WongAvery\u0020106\u003A\u00201st\u0020Floor",
+    url: "/space/103857",
+    eid: 103857,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_106.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103857"] = "WongAvery\u0020106\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103830",
+    title: "WongAvery\u0020107\u003A\u00201st\u0020Floor",
+    url: "/space/103830",
+    eid: 103830,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_107.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103830"] = "WongAvery\u0020107\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103858",
+    title: "WongAvery\u0020108\u003A\u00201st\u0020Floor",
+    url: "/space/103858",
+    eid: 103858,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_108.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103858"] = "WongAvery\u0020108\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103859",
+    title: "WongAvery\u0020109\u003A\u00201st\u0020Floor",
+    url: "/space/103859",
+    eid: 103859,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_109.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103859"] = "WongAvery\u0020109\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103860",
+    title: "WongAvery\u0020110\u003A\u00201st\u0020Floor",
+    url: "/space/103860",
+    eid: 103860,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_110.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103860"] = "WongAvery\u0020110\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103862",
+    title: "WongAvery\u0020123\u003A\u0020Presentation\u0020Practice\u0020Room",
+    url: "/space/103862",
+    eid: 103862,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_123.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103862"] = "WongAvery\u0020123\u003A\u0020Presentation\u0020Practice\u0020Room";
+                                            resources.push({
+    id: "eid_103864",
+    title: "WongAvery\u0020131\u003A\u00201st\u0020Floor",
+    url: "/space/103864",
+    eid: 103864,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_131.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103864"] = "WongAvery\u0020131\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_103865",
+    title: "WongAvery\u0020134\u003A\u00201st\u0020Floor",
+    url: "/space/103865",
+    eid: 103865,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://d2jv02qf7xgjwx.cloudfront.net/customers/55/images/WA_gsr_134.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103865"] = "WongAvery\u0020134\u003A\u00201st\u0020Floor";
+                                            resources.push({
+    id: "eid_153012",
+    title: "WongAvery\u0020201\u003A\u00202nd\u0020Floor",
+    url: "/space/153012",
+    eid: 153012,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://d68g328n4ug0e.cloudfront.net/misc/122/eq/item/2025_03_21_10_09_25.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_153012"] = "WongAvery\u0020201\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103868",
+    title: "WongAvery\u0020203\u003A\u00202nd\u0020Floor",
+    url: "/space/103868",
+    eid: 103868,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_203.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103868"] = "WongAvery\u0020203\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103870",
+    title: "WongAvery\u0020204\u003A\u00202nd\u0020Floor",
+    url: "/space/103870",
+    eid: 103870,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_204.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103870"] = "WongAvery\u0020204\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103872",
+    title: "WongAvery\u0020205\u003A\u00202nd\u0020Floor",
+    url: "/space/103872",
+    eid: 103872,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_205.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103872"] = "WongAvery\u0020205\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103875",
+    title: "WongAvery\u0020206\u003A\u00202nd\u0020Floor",
+    url: "/space/103875",
+    eid: 103875,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_206.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103875"] = "WongAvery\u0020206\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103876",
+    title: "WongAvery\u0020207\u003A\u00202nd\u0020Floor",
+    url: "/space/103876",
+    eid: 103876,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_207.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103876"] = "WongAvery\u0020207\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103877",
+    title: "WongAvery\u0020214\u003A\u00202nd\u0020Floor",
+    url: "/space/103877",
+    eid: 103877,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 6,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_214.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103877"] = "WongAvery\u0020214\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103878",
+    title: "WongAvery\u0020223\u003A\u00202nd\u0020Floor",
+    url: "/space/103878",
+    eid: 103878,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_223.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103878"] = "WongAvery\u0020223\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103879",
+    title: "WongAvery\u0020224\u003A\u00202nd\u0020Floor",
+    url: "/space/103879",
+    eid: 103879,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_224.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103879"] = "WongAvery\u0020224\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103880",
+    title: "WongAvery\u0020225\u003A\u00202nd\u0020Floor",
+    url: "/space/103880",
+    eid: 103880,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_225.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103880"] = "WongAvery\u0020225\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103881",
+    title: "WongAvery\u0020226\u003A\u00202nd\u0020Floor",
+    url: "/space/103881",
+    eid: 103881,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_226.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103881"] = "WongAvery\u0020226\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103882",
+    title: "WongAvery\u0020227\u003A\u00202nd\u0020Floor",
+    url: "/space/103882",
+    eid: 103882,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_227.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103882"] = "WongAvery\u0020227\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103883",
+    title: "WongAvery\u0020228\u003A\u00202nd\u0020Floor",
+    url: "/space/103883",
+    eid: 103883,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_228.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103883"] = "WongAvery\u0020228\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103884",
+    title: "WongAvery\u0020229\u003A\u00202nd\u0020Floor",
+    url: "/space/103884",
+    eid: 103884,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_229.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103884"] = "WongAvery\u0020229\u003A\u00202nd\u0020Floor";
+                                            resources.push({
+    id: "eid_103885",
+    title: "WongAvery\u0020230\u003A\u00202nd\u0020Floor",
+    url: "/space/103885",
+    eid: 103885,
+    gid: 35690,
+    lid: 11274,
+    grouping: "WongAvery\u0020Study\u0020Rooms",
+    gtype: 2,
+    gBookingSelectableTime: false,
+    capacity: 4,
+    hasInfo: true,
+    thumbnail: "https://libapps.s3.amazonaws.com/customers/55/images/BLB_gsr_230.jpg",
+    filterIds: [],
+});
+
+resourceNameIdMap["eid_103885"] = "WongAvery\u0020230\u003A\u00202nd\u0020Floor";
+                                                                                                                                                                                                                                                                                                                                                                                                                                        resourcesLocationIdMap[11274] = resources;
+        
+        var capacityRangesMap = {};
+                                capacityRangesMap[0] = {
+                min: 0,
+                max: 9223372036854775807
+            };
+                                capacityRangesMap[1] = {
+                min: 0,
+                max: 2
+            };
+                                capacityRangesMap[2] = {
+                min: 3,
+                max: 4
+            };
+                                capacityRangesMap[3] = {
+                min: 5,
+                max: 8
+            };
+                                capacityRangesMap[4] = {
+                min: 9,
+                max: 9223372036854775807
+            };
+            </script>
+    
+    <script>
+    var pendingBookingsLimitIssues = null;
+    var dateFormatStartTimeDict = "MMDDHHmm";
+    var dateFormatDayOfYear = "YYYY-MM-DD";
+    var issueTypeAdditionalText = {
+        "duration": " minutes",
+        "frequency": " bookings",
+    };
+    var frequencyDisplayStrings = {
+        "d": " per\u0020day",
+        "w": " per\u0020week",
+        "m": " per\u0020month",
+        "y": " per\u0020year",
+        "t": " at\u0020a\u0020time",
+    };
+
+    function pendingRoomBookingsAreNowEmpty() {
+        jQuery("#s-lc-eq-form-box").hide();
+    }
+
+    function renderPendingRoomBookings() {
+        // ensure all tooltips are hidden
+        jQuery(".tooltip").hide();
+
+        if (pendingRoomBookings.length == 0) {
+            pendingRoomBookingsAreNowEmpty();
+            return;
+        }
+
+        // refresh the shown cart items
+        // format the room data as html
+        var html = '<div>';
+
+        var startDateTimeFormat = springyPage.isDailyBookings ? springSpace.dateFormat : springSpace.getDateTimeFormat();
+        var endDateTimeFormat = springyPage.isDailyBookings ? springSpace.dateFormat : springSpace.getShortDateTimeFormat();
+        var totalCost = 0;
+
+        for (var i = 0; i < pendingRoomBookings.length; i++) {
+            var bookingInfo = pendingRoomBookings[i];
+            var bookingCost = bookingInfo.cost;
+            var resourceId = bookingInfo.seat_id > 0 ? bookingInfo.seat_id : bookingInfo.eid;
+            var resourceName = resourceNameIdMap['eid_' + resourceId];
+
+            html += '<div class="form-group s-lc-pending-booking" id="pending_booking_' + bookingInfo.id + '">';
+            html += '   <label class="col-md-5 control-label" for="bookingend_' + bookingInfo.id + '"><strong>' + resourceName + '</strong>: ' + bookingInfo.start.format(startDateTimeFormat) + ' ' + springLang.eq_js_until_det + '</label>';
+            html += '   <div class="col-md-3">';
+            html += '     <div class="input-group">';
+            html += '           <select id="bookingend_' + bookingInfo.id + '" name="bookingend_' + bookingInfo.id + '" data-booking="' + bookingInfo.id + '" class="form-control input-sm b-end-date">';
+
+            for (var selectionIndex = 0; selectionIndex < bookingInfo.options.length; selectionIndex++) {
+                var selected = bookingInfo.optionSelected == selectionIndex ? 'selected="selected"' : '';
+                var value = bookingInfo.options[selectionIndex];
+                var name = moment(value).format(endDateTimeFormat);
+                var checksum = bookingInfo.optionChecksums[selectionIndex];
+                html += '<option value="' + value + '" ' + selected + ' data-crc="' + checksum + '">' + name + '</option>';
+            }
+
+            html += '           </select>';
+            html += '           <div class="input-group-btn">';
+            html += '               <button type="button" class="btn btn-default btn-sm" onclick="return removePendingBooking(' + bookingInfo.id + ',' + bookingInfo.lid + ');"><i class="fa fa-trash-o" aria-hidden="true"></i><span class="sr-only">' + springLang.eq_js_rem_pending + '</span></button>';
+            html += '           </div>';
+            html += '       </div>';
+            html += '     </div>';
+            if (bookingCost > 0) {
+                var costDisplay = springSpace.formatCurrency(bookingCost);
+                var costPreview = "\u007Bamount\u007D".replace("\u007Bamount\u007D", costDisplay).replace("\u007Brate\u007D", "");
+                html += '<label class="col-md-3 control-label s-lc-billing-cost-single">' + costPreview + '</label>';
+            }
+            html += '   </div>';
+            html += '   </div>';
+            html += '</div>';
+
+            totalCost += bookingCost;
+        }
+
+        var bookingDurationOkay = true;
+        if (pendingBookingsLimitIssues) {
+            bookingDurationOkay = false;
+            pendingBookingsLimitIssues.forEach(function(issueDetails) {
+                var limitDisplay = issueDetails.allowed + issueTypeAdditionalText[issueDetails.type] + frequencyDisplayStrings[issueDetails.frequency];
+                var usedDisplay = issueDetails.used + issueTypeAdditionalText[issueDetails.type];
+                var issueDisplay = 'Sorry,\u0020you\u0020can\u0020only\u0020reserve\u0020\u007BlimitAmount\u007D,\u0020and\u0020you\u0020currently\u0020have\u0020\u007BusedAmount\u007D.\u0020Please\u0020adjust\u0020your\u0020booking.'.replace('{limitAmount}', limitDisplay).replace('{usedAmount}', usedDisplay);
+                var issueHtml = '<strong>' + issueDetails.group + '</strong>: ' + issueDisplay;
+
+                html += '\
+                    <div class="form-group">\
+                        <div class="col-md-offset-1 col-md-10">\
+                            <div class="alert alert-warning">' + issueHtml + '</div>\
+                        </div>\
+                    </div>';
+            });
+        }
+
+        if (totalCost > 0) {
+            html += '\
+                <div class="form-group s-lc-pending-booking">\
+                    <label class="col-md-5 control-label">Total\u0020cost\u0020for\u0020this\u0020reservation\u003A</label>\
+                    <label class="col-md-5 control-label s-lc-billing-cost-total">' + springSpace.formatCurrency(totalCost) + '</label>\
+                </div>';
+        }
+
+        html += '</div>';
+
+        // show the booking form box which contains the booking well, the terms + conditions and the booking form
+        jQuery("#s-lc-eq-form-box").show();
+
+        // put the item in the displayed cart + set the window focus to the cart
+        var roomCart = jQuery("#s-lc-eq-bwell");
+        roomCart.empty();
+        roomCart.html(html);
+        roomCart.focus();
+
+        // disable the add equipment and form submission buttons until the times are okay
+        jQuery("#submit_times, #eq_cart").prop('disabled', !bookingDurationOkay);
+
+        // setup delete icon tooltips
+        accessibleIcons();
+
+        // make the tooltip for the cart icon
+        jQuery("#eq_cart").tooltip({
+            title: springLang.eq_js_cart_tt,
+            html: true,
+            container: "body"
+        });
+
+        jQuery('.b-end-date').on('change', function() {
+            var changedBooking = jQuery(this);
+
+            updatePendingBookingDuration(changedBooking);
+        });
+    }
+
+    function preparePendingBookingsPayload() {
+        var payload = [];
+
+        for (var i = 0; i < pendingRoomBookings.length; i++) {
+            var bookingInfo = pendingRoomBookings[i];
+            payload.push({
+                id: bookingInfo.id,
+                eid: bookingInfo.eid,
+                seat_id: bookingInfo.seat_id,
+                gid: bookingInfo.gid,
+                lid: bookingInfo.lid,
+                start: bookingInfo.start.format(springSpace.phpDateTimeFormat),
+                end: bookingInfo.end.format(springSpace.phpDateTimeFormat),
+                checksum: bookingInfo.checksum,
+            });
+        }
+        return payload;
+    }
+
+    function updatePendingBookingsFromData(bookings) {
+        pendingRoomBookings = [];
+
+        for (var i = 0; i < bookings.length; i++) {
+            var booking = bookings[i];
+
+            pendingRoomBookings.push({
+                id: booking.id,
+                eid: booking.eid,
+                seat_id: booking.seat_id,
+                gid: booking.gid,
+                lid: booking.lid,
+                cost: booking.cost,
+                checksum: booking.checksum,
+
+                name: booking.name,
+                start: moment(booking.start),
+                end: moment(booking.end),
+
+                options: booking.options,
+                optionSelected: booking.optionSelected,
+                optionChecksums: booking.optionChecksums,
+            });
+        }
+    }
+
+    function pendingRoomBookingsUpdateListAndAvailability(payload, fcInstance) {
+        // if we are adding rooms, we might need to hide the previous booking success message
+        jQuery("#s-lc-eq-success").hide();
+
+        workingAlert();
+
+        // find out booking information
+        jQuery.ajax({
+            type: "post",
+            url: "/spaces/availability/booking/add",
+            data: payload,
+            dataType: "json",
+        })
+        .always(stopAlert)
+        .done(function(data) {
+            if (data.error) {
+                if (data.isRefreshRequired) {
+                    fcInstance.refetchEvents();
+                }
+
+                return errorAlert(data.error);
+            }
+
+            // success! the entire pending bookings array can be re-created now
+            pendingBookingsLimitIssues = data.limitIssues;
+            updatePendingBookingsFromData(data.bookings);
+
+            // this request might have came back with updated grid data
+            // if it did not - refresh the whole grid
+            if (data.gridUpdateData) {
+                updateGridEventsForItem(data.gridUpdateData, fcInstance);
+            } else if (fcInstance) {
+                fcInstance.refetchEvents();
+            }
+
+            renderPendingRoomBookings();
+        })
+        .fail(ajaxErrorHandler);
+
+        return false;
+    }
+
+    function createStartTimeToClassMap(gridData) {
+        var startTimeToClassMap = {};
+
+        gridData.forEach(function(gridElement) {
+            var startMoment = moment(gridElement.start);
+            startTimeToClassMap[startMoment.format(dateFormatStartTimeDict)] = [gridElement.className];
+        });
+
+        return startTimeToClassMap;
+    }
+
+    function updateGridEventsForItem(gridUpdateData, fcInstance) {
+        var changedItemId = gridUpdateData.itemId;
+        var changedRangeStart = moment(gridUpdateData.dateStart, springSpace.phpDateTimeFormat);
+        var changedRangeEnd = moment(gridUpdateData.dateEnd, springSpace.phpDateTimeFormat);
+        var startTimeToClassMap = createStartTimeToClassMap(gridUpdateData.gridData);
+
+        fcInstance.batchRendering(function() {
+            fcInstance.getEvents().forEach(function (clientEvent) {
+                if (clientEvent.extendedProps.itemId !== changedItemId) {
+                    return;
+                }
+
+                var clientEventStart = moment(clientEvent.start);
+                // if this event is before the day of events that was changed - forget it
+                // and we only want to process events that start before the changed range "end"
+                if (clientEventStart.isBefore(changedRangeStart) || !clientEventStart.isBefore(changedRangeEnd)) {
+                    return;
+                }
+
+                var startKey = clientEventStart.format(dateFormatStartTimeDict);
+                if (startKey in startTimeToClassMap) {
+                    // this slot is unavailable
+                    clientEvent.setProp('classNames', startTimeToClassMap[startKey]);
+                    clientEvent.setExtendedProp('status', 1);
+                } else {
+                    // this slot is available
+                    clientEvent.setProp('classNames', ["s-lc-eq-avail"]);
+                    clientEvent.setExtendedProp('status', 0);
+                }
+            });
+        });
+    }
+
+    function timeGridClickedOnAvailableRoom(calEvent, fcInstance) {
+        var resource = calEvent.getResources()[0];
+        var resourceData = resource.extendedProps;
+        var timeslotData = calEvent.extendedProps;
+        var view = fcInstance.view;
+
+        var payload = {
+            add: {
+                eid: resourceData.eid,
+                seat_id: resourceData.seatId,
+                gid: resourceData.gid,
+                lid: resourceData.lid,
+                start: moment(calEvent.start).format(springSpace.phpDateTimeFormat),
+                checksum: timeslotData.checksum,
+            },
+                        lid: resourceData.lid,
+                        start: moment(view.activeStart).format(dateFormatDayOfYear),
+            end: moment(view.activeEnd).format(dateFormatDayOfYear),
+            bookings: preparePendingBookingsPayload(),
+        }
+
+        return pendingRoomBookingsUpdateListAndAvailability(payload, fcInstance);
+    }
+
+    function updatePendingBookingDuration(changedBooking) {
+        var fcInstance = getCurrentTimelineInstance(locationIdInFocus);
+        var view = fcInstance.view;
+        var selectedElement = changedBooking.find(':selected');
+
+        var payload = {
+            update: {
+                id: changedBooking.data('booking'),
+                checksum: selectedElement.data('crc'),
+                end: changedBooking.val()
+            },
+                        lid: locationIdInFocus,
+                        start: moment(view.activeStart).format(dateFormatDayOfYear),
+            end: moment(view.activeEnd).format(dateFormatDayOfYear),
+            bookings: preparePendingBookingsPayload(),
+        }
+
+        return pendingRoomBookingsUpdateListAndAvailability(payload, fcInstance);
+    }
+
+    function removePendingBooking(pendingId, locationId) {
+        var timeline = getCurrentTimelineInstance(locationId);
+        var view = timeline.view;
+
+        var payload = {
+            removeId: pendingId,
+                        lid: locationIdInFocus,
+                        start: moment(view.activeStart).format(dateFormatDayOfYear),
+            end: moment(view.activeEnd).format(dateFormatDayOfYear),
+            bookings: preparePendingBookingsPayload(),
+        }
+
+        return pendingRoomBookingsUpdateListAndAvailability(payload, timeline);
+    }
+
+    function formatEventsForFullCalendar(events) {
+        events.forEach(function(eventData) {
+            eventData.resourceId = "eid_" + eventData.itemId;
+
+            if (eventData.className) {
+                // this slot is unavailable
+                eventData.status = 1;
+                eventData.classNames = [eventData.className];
+            } else {
+                // this slot is available
+                eventData.classNames = ["s-lc-eq-avail"];
+                eventData.status = 0;
+            }
+        });
+
+        return events;
+    }
+
+    function timeGridRoomFetchEventsForTimePeriod(start, end, callback, lid, gid, eid) {
+        var data = {
+            lid: lid,
+            gid: gid,
+            eid: eid,
+            seat: springyPage.isSeatBooking,
+            seatId: springyPage.seatId,
+            zone: springyPage.zoneId,
+            filters: springyPage.filterIds,
+            start: moment(start).format(dateFormatDayOfYear),
+            end: moment(end).format(dateFormatDayOfYear),
+            bookings: preparePendingBookingsPayload(),
+            pageIndex: springyPage.pageIndex,
+            pageSize: springyPage.pageSize,
+        };
+
+        var url = '/spaces/availability/grid';
+
+                        if (typeof springyPage.autoCreateBookingDate === 'string') {
+            url = '/spaces/availability/grid/pre-create'
+            data.autoCreateBookingDate = springyPage.autoCreateBookingDate;
+            springyPage.autoCreateBookingDate = null;
+        }
+
+        springyCommon.closeAllPopups();
+
+        jQuery.ajax({
+            type: 'post',
+            url: url,
+            data: data,
+            dataType: 'json',
+        })
+        .done(function(data) {
+            callback(formatEventsForFullCalendar(data.slots));
+
+            // sometimes on an initial view of the availability grid we auto-create a booking
+            // (currently this is only possible via maps)
+            if (data.isPreCreatedBooking) {
+                updatePendingBookingsFromData(data.bookings);
+                renderPendingRoomBookings();
+            }
+
+            var isAtEndOfWindowLimit = data.windowEnd === true;
+            jQuery('#s-lc-window-limit-warning').toggle(isAtEndOfWindowLimit);
+            jQuery('.fc-next-button').prop('disabled', isAtEndOfWindowLimit);
+
+                        var selectorPrefix = '#s-lc-time-grid-' + lid + ' ';
+            var isNextAvailableButtonWanted = (document.querySelector(selectorPrefix + '.s-lc-eq-avail') === null);
+            jQuery(selectorPrefix + '.fc-goToNextAvailable-button').toggle(isNextAvailableButtonWanted);
+        })
+        .fail(function(xhr) {
+            // let fullcalendar know that the request has completed with no results
+            callback([]);
+
+            // and display the error to the user
+            ajaxErrorHandler(xhr);
+        });
+    }
+</script>
+
+
+
+</body>
+</html>

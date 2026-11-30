@@ -100,12 +100,14 @@ def _on_ems(url: str) -> bool:
     return "emscloudservice.com/web/" in url and "samlauth" not in url
 
 
-def classify_page(url: str, html: str) -> str:
+def classify_page(url: str, html: str, arrived=_on_ems) -> str:
     """Login state of the current page.
 
     One of: ems | duo_trust | duo | sso_error | sso_form | unknown.
+    "ems" means the login is over: `arrived(url)` recognises the service that
+    started it, EMS unless told otherwise.
     """
-    if _on_ems(url):
+    if arrived(url):
         return "ems"
     if "duosecurity.com" in url:
         return "duo_trust" if "Is this your device?" in html else "duo"
@@ -142,8 +144,9 @@ _STATE_MESSAGES = {
 }
 
 
-async def _sso_login(page, username: str, password: str) -> None:
-    """Fill the UCSD SSO form, then wait for Duo Push approval and the EMS redirect.
+async def _sso_login(page, username: str, password: str, arrived=_on_ems) -> None:
+    """Fill the UCSD SSO form, then wait for Duo Push approval and the redirect
+    back to the service (`arrived(url)`, EMS by default).
 
     Duo sends the push automatically. Clicks "Yes, this is my device" on the trust
     prompt, which also lets Duo remember this browser for later logins.
@@ -169,7 +172,7 @@ async def _sso_login(page, username: str, password: str) -> None:
     while loop.time() - start < LOGIN_TIMEOUT_S:
         await asyncio.sleep(0.5)
         try:
-            state = classify_page(page.url, await page.content())
+            state = classify_page(page.url, await page.content(), arrived)
             if state in _STATE_MESSAGES and state not in announced:
                 _log(_STATE_MESSAGES[state])
                 announced.add(state)
@@ -323,3 +326,23 @@ async def authenticate(page, session_path: Path = SESSION_PATH) -> None:
 
     await _save_storage(page.context, session_path)
     _log("Authentication complete.")
+
+
+async def complete_sso(page, arrived, session_path: Path = SESSION_PATH) -> None:
+    """Finish UCSD SSO on a page a service other than EMS has just sent there.
+
+    Auto-passes if the SSO session is valid, otherwise logs in headlessly from
+    the keychain. `arrived(url)` says when the browser is back at the service.
+    """
+    await page.wait_for_load_state("networkidle")
+    if await page.locator("#ssousername").count() > 0:
+        creds = load_credentials()
+        if creds is None:
+            raise SessionExpiredError(
+                "SSO session expired. Please run 'study-room login'."
+            )
+        _log("Logging in with saved credentials...")
+        await _sso_login(page, *creds, arrived=arrived)
+    else:
+        await page.wait_for_url(arrived, timeout=15000)
+    await _save_storage(page.context, session_path)
