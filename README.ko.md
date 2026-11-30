@@ -41,12 +41,14 @@ claude /plugin install ucsd-study-room
 
 MCP 서버는 실행할 때마다 PyPI에서 최신 버전을 받습니다. 플러그인(스킬) 업데이트도 자동으로 받으려면 `/plugin` → **Marketplaces** → `theo-plugins` 선택 → **Enable auto-update**를 켜세요. 수동으로는 `/plugin marketplace update theo-plugins`로 업데이트할 수 있습니다.
 
-계정 설정:
+터미널에서 계정을 설정하세요:
 
 ```bash
-study-room config --name "이름" --email "you@ucsd.edu"
-study-room login
+uvx --from ucsd-study-room study-room config --name "이름" --email "you@ucsd.edu"
+uvx --from ucsd-study-room study-room login
 ```
+
+`login`은 직접 실행하세요. UCSD 비밀번호를 키보드로 입력받기 때문에 AI 어시스턴트가 대신 실행할 수 없습니다.
 
 끝! Claude에게 물어보세요: *"내일 오후 2시부터 4시까지 스터디룸 예약해줘"*
 
@@ -59,7 +61,7 @@ ucsd-study-room MCP 서버를 설치해줘:
 1. 실행: uv tool install ucsd-study-room && uvx --from ucsd-study-room playwright install chromium
 2. MCP 설정에 "study-room" 추가: {"command": "uvx", "args": ["--from", "ucsd-study-room", "study-room-mcp"]}
 3. 실행: study-room config --name "내 이름" --email "MY_EMAIL@ucsd.edu"
-4. 실행: study-room login
+4. "study-room login"은 내가 별도 터미널에서 직접 실행하라고 알려줘. 대신 실행하지 말고 비밀번호도 묻지 마.
 ```
 
 `내 이름`과 `MY_EMAIL@ucsd.edu`를 본인의 이름과 UCSD 이메일로 바꾼 뒤 붙여넣으세요. AI 어시스턴트가 나머지를 처리합니다.
@@ -140,6 +142,8 @@ study-room login
 
 UCSD SSO 자격 증명을 입력하고, 휴대폰에서 Duo Push 알림을 승인하세요. 로그인은 헤드리스 브라우저에서 진행되어 창이 열리지 않습니다. 세션과 자격 증명이 저장됩니다.
 
+비밀번호는 터미널에서 키보드로만 입력받습니다. `--password` 옵션이 없고 파이프로도 넣을 수 없어서, 셸 기록이나 AI 어시스턴트의 대화 기록에 남지 않습니다.
+
 ## MCP 서버 설정
 
 MCP 서버는 stdio로 통신하며, MCP를 지원하는 모든 클라이언트에서 사용할 수 있습니다. 클라이언트의 MCP 설정에 다음을 추가하세요:
@@ -176,7 +180,7 @@ MCP 서버는 stdio로 통신하며, MCP를 지원하는 모든 클라이언트�
 | `book_room`            | 모든 위치의 특정 방 예약 (`search_rooms` 후 사용)    |
 | `cancel_reservation`   | Price Center 예약은 ID 또는 날짜와 사유로, 도서관 예약은 취소 링크로 취소 |
 | `my_events`            | 모든 위치의 현재 예약 목록 조회. 취소 링크로 도서관 예약 확인, 지난 예약 조회 가능 |
-| `login`                | UCSD SSO + Duo Push 인증        |
+| `login`                | UCSD 로그인 상태를 확인하고 저장된 자격 증명으로 갱신 (SSO + Duo Push). 비밀번호를 받지 않음: 첫 로그인은 터미널의 `study-room login` |
 
 ## CLI 사용법
 

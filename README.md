@@ -41,12 +41,14 @@ claude /plugin install ucsd-study-room
 
 The MCP server fetches the latest version from PyPI on each launch. To also receive plugin (skill) updates automatically, run `/plugin`, open **Marketplaces**, select `theo-plugins`, and choose **Enable auto-update**. Or update manually with `/plugin marketplace update theo-plugins`.
 
-Then set up your account:
+Then set up your account in a terminal:
 
 ```bash
-study-room config --name "Your Name" --email "you@ucsd.edu"
-study-room login
+uvx --from ucsd-study-room study-room config --name "Your Name" --email "you@ucsd.edu"
+uvx --from ucsd-study-room study-room login
 ```
+
+Run `login` yourself: it asks for your UCSD password at the keyboard, so an AI assistant cannot run it for you.
 
 That's it. Ask Claude: *"Book a study room tomorrow from 2pm to 4pm"*
 
@@ -59,7 +61,7 @@ Install the ucsd-study-room MCP server:
 1. Run: uv tool install ucsd-study-room && uvx --from ucsd-study-room playwright install chromium
 2. Add "study-room" to your MCP config: {"command": "uvx", "args": ["--from", "ucsd-study-room", "study-room-mcp"]}
 3. Run: study-room config --name "MY NAME" --email "MY_EMAIL@ucsd.edu"
-4. Run: study-room login
+4. Tell me to run "study-room login" myself in a separate terminal. Do not run it for me and do not ask for my password.
 ```
 
 Replace `MY NAME` and `MY_EMAIL@ucsd.edu` with your actual name and UCSD email before pasting. Your AI assistant will handle the rest.
@@ -140,6 +142,8 @@ study-room login
 
 Enter your UCSD SSO credentials when prompted, then approve the Duo Push notification on your phone. Login runs in a headless browser — no window opens. Your session and credentials are saved for future use.
 
+The password is only read from the keyboard in a terminal. There is no `--password` option and it cannot be piped in, so it never ends up in shell history or an AI assistant's transcript.
+
 ## MCP Server Setup
 
 The MCP server communicates over stdio and works with any MCP-compatible client. Add the following to your client's MCP configuration:
@@ -176,7 +180,7 @@ Once configured, you can use natural language to manage bookings:
 | `book_room`            | Book a specific room at any location (use after `search_rooms`)                          |
 | `cancel_reservation`   | Cancel a Price Center reservation by ID or date with a cancel reason, or a library booking with its cancel link |
 | `my_events`            | List current reservations at every location; optionally check library bookings by cancel link and show past ones |
-| `login`                | Authenticate via UCSD SSO + Duo Push                      |
+| `login`                | Check the UCSD login and renew it with the saved credentials (SSO + Duo Push). Takes no password: the first login is `study-room login` in a terminal |
 
 ## CLI Usage
 
