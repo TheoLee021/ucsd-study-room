@@ -44,7 +44,10 @@ MCP 서버는 실행할 때마다 PyPI에서 최신 버전을 받습니다. 플�
 터미널에서 계정을 설정하세요:
 
 ```bash
+# 예약 양식에 들어갈 이름과 이메일
 uvx --from ucsd-study-room study-room config --name "이름" --email "you@ucsd.edu"
+
+# UCSD 로그인 (비밀번호 입력 후 Duo Push 전송)
 uvx --from ucsd-study-room study-room login
 ```
 

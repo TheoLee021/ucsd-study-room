@@ -44,7 +44,10 @@ The MCP server fetches the latest version from PyPI on each launch. To also rece
 Then set up your account in a terminal:
 
 ```bash
+# The name and email that go on the booking form
 uvx --from ucsd-study-room study-room config --name "Your Name" --email "you@ucsd.edu"
+
+# Your UCSD login (asks for your password, then sends a Duo Push)
 uvx --from ucsd-study-room study-room login
 ```
 
