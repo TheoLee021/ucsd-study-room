@@ -1,6 +1,6 @@
 [project]
 name = "ucsd-study-room"
-version = "0.6.0"
+version = "0.6.1"
 description = "MCP server and CLI tool for booking UCSD study rooms at Price Center (EMS) and the libraries (LibCal)"
 readme = "README.md"
 license = "MIT"
