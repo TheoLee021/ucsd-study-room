@@ -174,3 +174,85 @@ def test_sso_login_fill_error_does_not_leak_password():
         asyncio.run(_sso_login(FakePage(), "user", secret))
     assert secret not in str(exc.value)
     assert exc.value.__cause__ is None
+
+
+# --- checking the session ---
+
+
+def test_ensure_logged_in_without_session_or_credentials_asks_for_a_login(monkeypatch):
+    import pytest
+
+    from study_room import auth
+
+    class FakePlaywright:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+    async def no_context(playwright, session_path):
+        return None
+
+    monkeypatch.setattr(auth, "async_playwright", FakePlaywright)
+    monkeypatch.setattr(auth, "get_authenticated_context", no_context)
+
+    with pytest.raises(auth.SessionExpiredError) as exc:
+        asyncio.run(auth.ensure_logged_in())
+    assert not isinstance(exc.value, auth.LoginError)
+
+
+def _authenticate(monkeypatch, tmp_path, sso_form_shown):
+    """Run authenticate() on a page that does or does not show the SSO form."""
+    from study_room import auth
+
+    used = []
+
+    class FakeLocator:
+        async def count(self):
+            return 1 if sso_form_shown else 0
+
+    class FakeContext:
+        async def cookies(self):
+            return SAMPLE_COOKIES
+
+        async def storage_state(self, path):
+            Path(path).write_text("{}")
+
+    class FakePage:
+        context = FakeContext()
+
+        async def goto(self, url):
+            pass
+
+        async def wait_for_load_state(self, state):
+            pass
+
+        async def wait_for_url(self, url, timeout):
+            pass
+
+        def locator(self, selector):
+            return FakeLocator()
+
+    async def no_sleep(seconds):
+        pass
+
+    async def fake_sso_login(page, username, password):
+        used.append((username, password))
+
+    monkeypatch.setattr(auth.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(auth, "load_credentials", lambda: ("user", "pw"))
+    monkeypatch.setattr(auth, "_sso_login", fake_sso_login)
+    logged_in = asyncio.run(auth.authenticate(FakePage(), tmp_path / "session.json"))
+    return logged_in, used
+
+
+def test_authenticate_reports_a_live_session_without_logging_in(monkeypatch, tmp_path):
+    assert _authenticate(monkeypatch, tmp_path, sso_form_shown=False) == (False, [])
+
+
+def test_authenticate_reports_a_new_login_from_saved_credentials(monkeypatch, tmp_path):
+    logged_in, used = _authenticate(monkeypatch, tmp_path, sso_form_shown=True)
+
+    assert logged_in is True
+    assert used == [("user", "pw")]

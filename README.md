@@ -41,12 +41,14 @@ claude /plugin install ucsd-study-room
 
 The MCP server fetches the latest version from PyPI on each launch. To also receive plugin (skill) updates automatically, run `/plugin`, open **Marketplaces**, select `theo-plugins`, and choose **Enable auto-update**. Or update manually with `/plugin marketplace update theo-plugins`.
 
-Then set up your account:
+Then set up your account in a terminal:
 
 ```bash
-study-room config --name "Your Name" --email "you@ucsd.edu"
-study-room login
+uvx --from ucsd-study-room study-room config --name "Your Name" --email "you@ucsd.edu"
+uvx --from ucsd-study-room study-room login
 ```
+
+Run `login` yourself: it asks for your UCSD password at the keyboard, so an AI assistant cannot run it for you.
 
 That's it. Ask Claude: *"Book a study room tomorrow from 2pm to 4pm"*
 
@@ -59,7 +61,7 @@ Install the ucsd-study-room MCP server:
 1. Run: uv tool install ucsd-study-room && uvx --from ucsd-study-room playwright install chromium
 2. Add "study-room" to your MCP config: {"command": "uvx", "args": ["--from", "ucsd-study-room", "study-room-mcp"]}
 3. Run: study-room config --name "MY NAME" --email "MY_EMAIL@ucsd.edu"
-4. Run: study-room login
+4. Tell me to run "study-room login" myself in a separate terminal. Do not run it for me and do not ask for my password.
 ```
 
 Replace `MY NAME` and `MY_EMAIL@ucsd.edu` with your actual name and UCSD email before pasting. Your AI assistant will handle the rest.
@@ -70,7 +72,10 @@ Once set up, just ask your AI assistant in natural language:
 - "Book Price Center Study Room on March 11 from 3pm to 5pm"
 - "Find a room in Geisel for 4 people this Friday from 1pm to 3pm and book it"
 - "Cancel my reservation on March 13"
+- "Cancel my Geisel booking this Friday"
 - "Show my current reservations"
+
+Cancelling a library booking needs the link from the library's confirmation email: paste it when asked, or let an assistant that can read your mail find it.
 
 ## Requirements
 
@@ -137,6 +142,8 @@ study-room login
 
 Enter your UCSD SSO credentials when prompted, then approve the Duo Push notification on your phone. Login runs in a headless browser — no window opens. Your session and credentials are saved for future use.
 
+The password is only read from the keyboard in a terminal. There is no `--password` option and it cannot be piped in, so it never ends up in shell history or an AI assistant's transcript.
+
 ## MCP Server Setup
 
 The MCP server communicates over stdio and works with any MCP-compatible client. Add the following to your client's MCP configuration:
@@ -173,7 +180,7 @@ Once configured, you can use natural language to manage bookings:
 | `book_room`            | Book a specific room at any location (use after `search_rooms`)                          |
 | `cancel_reservation`   | Cancel a Price Center reservation by ID or date with a cancel reason, or a library booking with its cancel link |
 | `my_events`            | List current reservations at every location; optionally check library bookings by cancel link and show past ones |
-| `login`                | Authenticate via UCSD SSO + Duo Push                      |
+| `login`                | Check the UCSD login and renew it with the saved credentials (SSO + Duo Push). Takes no password: the first login is `study-room login` in a terminal |
 
 ## CLI Usage
 
@@ -213,6 +220,13 @@ study-room search --date 2026-03-11 --start 15:00 --end 17:00 --book
 study-room search --date 2026-03-11 --start 15:00 --end 17:00 --location wongavery --book
 ```
 
+**View your reservations:**
+
+```bash
+study-room events                              # current reservations at every location
+study-room events --past                       # also past and cancelled library bookings
+```
+
 **Cancel a reservation:**
 
 ```bash
@@ -226,13 +240,13 @@ A library booking is cancelled with the "To cancel this booking visit" link in t
 
 ## How It Works
 
-1. **Browser automation** -- Uses Playwright with real Chrome (`channel="chrome"`) in headless mode to interact with the EMS Cloud booking system.
+1. **Browser automation** -- Uses Playwright with real Chrome (`channel="chrome"`) in headless mode to sign in and to drive the EMS Cloud booking system (Price Center) and LibCal's booking form (libraries).
 2. **Authentication** -- Navigates to the UCSD SAML SSO page, submits credentials, and waits for Duo Push approval. The whole flow, including Duo's "trust this device" prompt, runs headless.
 3. **Session management** -- After authentication, cookies and browser storage state are saved to `~/.study-room/`. Credentials are stored in the system keyring via the `keyring` library (macOS Keychain, Windows Credential Locker, or Linux SecretService). Sessions are valid for 7 days.
 4. **Auto re-login** -- When a session expires during a search or booking operation, the tool loads credentials from the system keyring and re-authenticates with Duo Push in the same headless browser.
-5. **Room search (Price Center)** -- Navigates to the EMS booking page, fills in date and time fields, and parses available rooms by inspecting the DOM for booking buttons.
+5. **Room search (Price Center)** -- Navigates to the EMS booking page, fills in date and time fields, and reads availability from the responses to EMS's own search requests. This also finds rooms that are free but blocked because you already have a reservation that day. If those responses cannot be read, it falls back to the booking buttons shown on the page.
 6. **Booking (Price Center)** -- Clicks the add-to-cart button for the selected room, fills in the reservation form (name, email, terms), and submits the reservation.
-7. **Cancellation** -- Navigates to My Events, clicks the reservation link, selects a cancel reason from the dropdown, and confirms the cancellation.
+7. **Cancellation (Price Center)** -- Navigates to My Events, clicks the reservation link, selects a cancel reason from the dropdown, and confirms the cancellation.
 8. **Library rooms** -- Geisel and WongAvery rooms come from the library's LibCal site instead of EMS. Search reads LibCal's public availability data, so it needs no login or browser. Booking selects the time, signs in with the same UCSD SSO session in a headless browser, and submits LibCal's booking form. Each confirmed booking is written to a local record, which is what `events` lists; before listing, the record is compared with LibCal's public availability and a booking whose time is open again is marked cancelled. Cancelling reads the cancel link's page and posts the cancellation, with no login or browser.
 
 ## Configuration

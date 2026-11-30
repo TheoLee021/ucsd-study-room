@@ -96,6 +96,10 @@ class LoginError(SessionExpiredError):
     pass
 
 
+class CredentialsRejectedError(LoginError):
+    """UCSD SSO refused the username or password."""
+
+
 def _on_ems(url: str) -> bool:
     return "emscloudservice.com/web/" in url and "samlauth" not in url
 
@@ -194,7 +198,7 @@ async def _sso_login(page, username: str, password: str, arrived=_on_ems) -> Non
                 # Report the SSO server's own message (wrong password, locked account...)
                 error_box = page.locator("#_login_error_message")
                 reason = (await error_box.inner_text()).strip()
-                raise LoginError(f"SSO login failed: {reason}")
+                raise CredentialsRejectedError(f"SSO login failed: {reason}")
         except PlaywrightError:
             continue  # page navigating mid-check
 
@@ -301,10 +305,11 @@ async def get_authenticated_context(
     return context
 
 
-async def authenticate(page, session_path: Path = SESSION_PATH) -> None:
+async def authenticate(page, session_path: Path = SESSION_PATH) -> bool:
     """SAML authentication.
 
     Auto-passes if SSO is valid, otherwise logs in headlessly from keychain.
+    Returns whether a new login was needed.
     """
     _log("Authenticating via SAML...")
 
@@ -312,7 +317,8 @@ async def authenticate(page, session_path: Path = SESSION_PATH) -> None:
     await page.wait_for_load_state("networkidle")
     await asyncio.sleep(2)
 
-    if await page.locator("#ssousername").count() > 0:
+    logged_in = await page.locator("#ssousername").count() > 0
+    if logged_in:
         creds = load_credentials()
         if creds is None:
             raise SessionExpiredError(
@@ -326,6 +332,23 @@ async def authenticate(page, session_path: Path = SESSION_PATH) -> None:
 
     await _save_storage(page.context, session_path)
     _log("Authentication complete.")
+    return logged_in
+
+
+async def ensure_logged_in(session_path: Path = SESSION_PATH) -> bool:
+    """Make sure the UCSD session is live, logging in from the keychain if it is not.
+
+    Returns whether a new login was needed. Raises SessionExpiredError when the
+    session is over and no credentials are saved to renew it.
+    """
+    async with async_playwright() as p:
+        context = await get_authenticated_context(p, session_path)
+        if context is None:
+            raise SessionExpiredError("Session expired. Please run 'study-room login'.")
+        try:
+            return await authenticate(await context.new_page(), session_path)
+        finally:
+            await context.browser.close()
 
 
 async def complete_sso(page, arrived, session_path: Path = SESSION_PATH) -> None:
