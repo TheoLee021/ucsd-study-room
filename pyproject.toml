@@ -1,14 +1,14 @@
 [project]
 name = "ucsd-study-room"
 version = "0.6.0"
-description = "MCP server and CLI tool for automated UCSD study room booking via EMS"
+description = "MCP server and CLI tool for booking UCSD study rooms at Price Center (EMS) and the libraries (LibCal)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [
     {name = "Theo Lee"}
 ]
-keywords = ["ucsd", "study-room", "ems", "booking", "playwright", "mcp", "ai", "llm"]
+keywords = ["ucsd", "study-room", "ems", "libcal", "library", "booking", "playwright", "mcp", "ai", "llm"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
