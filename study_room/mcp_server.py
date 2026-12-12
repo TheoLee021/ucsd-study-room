@@ -8,8 +8,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import TextContent, Tool
 
-from study_room.auth import LoginError
-from study_room.auth import login as auth_login
+from study_room.auth import CredentialsRejectedError, LoginError, ensure_logged_in
 from study_room.booking import (
     CANCEL_REASONS,
     LOCATIONS,
@@ -32,6 +31,17 @@ server = Server("study-room")
 # Past library bookings shown per my_events call, to keep the answer short.
 _PAST_SHOWN = 20
 _CONFIRMATION_MAIL = "the library's confirmation email (from alerts@mail.libcal.com)"
+# The password is only ever typed into the user's own terminal, never sent to a tool.
+_TERMINAL_LOGIN = (
+    "Ask the user to run `uvx --from ucsd-study-room study-room login` themselves "
+    "in a separate terminal window. It asks for their UCSD password privately and "
+    "saves it to the system keyring. Never ask the user for their password and "
+    "never run this command for them. Retry once they have finished."
+)
+_LOGIN_ARGUMENTS_IGNORED = (
+    "Note: the login tool takes no arguments, so the ones passed were ignored. "
+    "Never ask the user for their password."
+)
 
 
 @server.list_tools()
@@ -187,22 +197,17 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="login",
             description=(
-                "Authenticate via UCSD SSO + Duo Push. "
-                "Use when session is expired. "
-                "Runs headlessly with no visible window "
-                "and can take up to ~90 seconds. "
-                "Before calling, tell the user that login is starting, "
-                "that it may take a minute, "
-                "and to approve the Duo Push on their phone."
+                "Make sure the UCSD login (SSO + Duo Push) is live. "
+                "Takes no arguments: it uses the credentials saved in the system "
+                "keyring, so never ask the user for their password. "
+                "Returns right away if the session is still live. Otherwise it "
+                "logs in headlessly with no visible window, which can take up to "
+                "~90 seconds: before calling, tell the user that login is "
+                "starting, that it may take a minute, and to approve the Duo Push "
+                "on their phone. If no credentials are saved, it returns the "
+                "command the user has to run in their own terminal."
             ),
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "username": {"type": "string", "description": "UCSD username"},
-                    "password": {"type": "string", "description": "UCSD password"},
-                },
-                "required": ["username", "password"],
-            },
+            inputSchema={"type": "object", "properties": {}},
         ),
     ]
 
@@ -210,6 +215,8 @@ async def list_tools() -> list[Tool]:
 @server.call_tool()
 async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     results = await _handle_tool(name, arguments)
+    if name == "login" and arguments:
+        results.append(TextContent(type="text", text=_LOGIN_ARGUMENTS_IGNORED))
 
     if os.environ.get("STUDY_ROOM_NO_UPDATE_CHECK"):
         return results
@@ -345,19 +352,38 @@ async def _handle_tool(name: str, arguments: dict) -> list[TextContent]:
             return [TextContent(type="text", text=_format_cancel(result, cancel_link))]
 
         elif name == "login":
-            await auth_login(arguments["username"], arguments["password"])
-            return [TextContent(type="text", text="Login successful. Session saved.")]
+            logged_in = await ensure_logged_in()
+            text = (
+                "Login successful. Session saved."
+                if logged_in
+                else "Already logged in."
+            )
+            return [TextContent(type="text", text=text)]
 
         else:
             return [TextContent(type="text", text=f"Unknown tool: {name}")]
 
-    except LoginError as e:
-        return [TextContent(type="text", text=f"Login failed: {e}")]
-    except SessionExpiredError as e:
+    except CredentialsRejectedError as e:
         return [
             TextContent(
                 type="text",
-                text=f"Session expired: {e}\nPlease use the login tool first.",
+                text=(
+                    f"Login failed: {e}\n"
+                    "UCSD did not accept the saved credentials. If the password "
+                    f"has changed, it has to be entered again. {_TERMINAL_LOGIN}"
+                ),
+            )
+        ]
+    except LoginError as e:
+        return [TextContent(type="text", text=f"Login failed: {e}")]
+    except SessionExpiredError:
+        return [
+            TextContent(
+                type="text",
+                text=(
+                    "Session expired, and no UCSD credentials are saved to renew "
+                    f"it. {_TERMINAL_LOGIN}"
+                ),
             )
         ]
     except DateUnavailableError as e:

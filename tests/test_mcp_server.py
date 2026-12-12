@@ -4,6 +4,7 @@ import threading
 from mcp.types import TextContent
 
 import study_room.mcp_server as mcp_server
+from study_room.auth import CredentialsRejectedError, LoginError, SessionExpiredError
 from study_room.models import (
     REASON_HAS_BOOKING_THAT_DAY,
     CancelResult,
@@ -261,3 +262,71 @@ def test_tool_schemas_no_longer_require_a_reason():
         "cancel_links",
         "include_past",
     }
+
+
+# --- login ---
+
+LOGIN_COMMAND = "uvx --from ucsd-study-room study-room login"
+
+
+def _login(monkeypatch, outcome, arguments=None):
+    """Answer of the login tool when checking the session gives `outcome`."""
+    monkeypatch.setenv("STUDY_ROOM_NO_UPDATE_CHECK", "1")
+
+    async def fake_ensure_logged_in():
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(mcp_server, "ensure_logged_in", fake_ensure_logged_in)
+    answer = asyncio.run(mcp_server.call_tool("login", arguments or {}))
+    return [part.text for part in answer]
+
+
+def test_login_tool_takes_no_arguments():
+    tools = {tool.name: tool for tool in asyncio.run(mcp_server.list_tools())}
+    login = tools["login"]
+
+    assert login.inputSchema == {"type": "object", "properties": {}}
+    assert "never ask the user for their password" in login.description
+
+
+def test_login_with_a_live_session_does_not_log_in_again(monkeypatch):
+    assert _login(monkeypatch, False) == ["Already logged in."]
+
+
+def test_login_renews_an_expired_session_from_saved_credentials(monkeypatch):
+    assert _login(monkeypatch, True) == ["Login successful. Session saved."]
+
+
+def test_login_without_saved_credentials_sends_the_user_to_a_terminal(monkeypatch):
+    [text] = _login(monkeypatch, SessionExpiredError("Session expired."))
+
+    assert LOGIN_COMMAND in text
+    assert "Never ask the user for their password" in text
+    assert "login tool" not in text
+
+
+def test_login_ignores_a_password_passed_by_an_old_skill(monkeypatch):
+    secret = "DUMMY-SECRET-7f3a"
+
+    texts = _login(monkeypatch, False, {"username": "user", "password": secret})
+
+    assert texts[0] == "Already logged in."
+    assert "takes no arguments" in texts[1]
+    assert secret not in "".join(texts)
+
+
+def test_rejected_saved_credentials_send_the_user_to_a_terminal(monkeypatch):
+    error = CredentialsRejectedError("SSO login failed: incorrect password.")
+
+    [text] = _login(monkeypatch, error)
+
+    assert text.startswith("Login failed: SSO login failed: incorrect password.")
+    assert LOGIN_COMMAND in text
+
+
+def test_other_login_failures_do_not_ask_for_credentials_again(monkeypatch):
+    [text] = _login(monkeypatch, LoginError("Timed out waiting for Duo approval."))
+
+    assert text == "Login failed: Timed out waiting for Duo approval."
