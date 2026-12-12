@@ -328,7 +328,7 @@ async def authenticate(page, session_path: Path = SESSION_PATH) -> bool:
         await _sso_login(page, *creds)
     else:
         # SSO valid → auto-redirects to EMS
-        await page.wait_for_url("**/web/**", timeout=15000)
+        await page.wait_for_url(_on_ems, timeout=15000)
 
     await _save_storage(page.context, session_path)
     _log("Authentication complete.")

@@ -202,11 +202,15 @@ def test_ensure_logged_in_without_session_or_credentials_asks_for_a_login(monkey
     assert not isinstance(exc.value, auth.LoginError)
 
 
-def _authenticate(monkeypatch, tmp_path, sso_form_shown):
-    """Run authenticate() on a page that does or does not show the SSO form."""
+def _authenticate(monkeypatch, tmp_path, sso_form_shown, waited_for=None):
+    """Run authenticate() on a page that does or does not show the SSO form.
+
+    `waited_for` collects what the page was told to wait for.
+    """
     from study_room import auth
 
     used = []
+    waited_for = [] if waited_for is None else waited_for
 
     class FakeLocator:
         async def count(self):
@@ -229,7 +233,7 @@ def _authenticate(monkeypatch, tmp_path, sso_form_shown):
             pass
 
         async def wait_for_url(self, url, timeout):
-            pass
+            waited_for.append(url)
 
         def locator(self, selector):
             return FakeLocator()
@@ -249,6 +253,15 @@ def _authenticate(monkeypatch, tmp_path, sso_form_shown):
 
 def test_authenticate_reports_a_live_session_without_logging_in(monkeypatch, tmp_path):
     assert _authenticate(monkeypatch, tmp_path, sso_form_shown=False) == (False, [])
+
+
+def test_authenticate_waits_for_ems_not_the_saml_page(monkeypatch, tmp_path):
+    waited_for = []
+    _authenticate(monkeypatch, tmp_path, sso_form_shown=False, waited_for=waited_for)
+
+    (arrived,) = waited_for
+    assert arrived(EMS_URL)
+    assert not arrived(SAML_URL)
 
 
 def test_authenticate_reports_a_new_login_from_saved_credentials(monkeypatch, tmp_path):
