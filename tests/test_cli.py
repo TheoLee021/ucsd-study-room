@@ -313,4 +313,5 @@ def test_login_refuses_a_password_that_is_not_typed_at_a_terminal(logins):
 
     assert result.exit_code == 1
     assert "reads your password from the keyboard" in result.output
+    assert "try a different terminal app" in result.output
     assert logins == []

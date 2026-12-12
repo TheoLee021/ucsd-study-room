@@ -69,9 +69,12 @@ def login(
     # a pipe, or an AI assistant's shell, where it would end up in a transcript.
     if not _at_terminal():
         console.print(
-            "[red]Login reads your password from the keyboard. "
+            "[red]Login reads your password from the keyboard, so it stays out of "
+            "shell history and AI chat transcripts. "
             "Run this command yourself in a terminal window.[/red]"
         )
+        # Some terminals (and `ssh` without -t) do not look like one to Python.
+        console.print("If this is a terminal window, try a different terminal app.")
         raise typer.Exit(1)
     username = username or typer.prompt("Username")
     password = typer.prompt("Password", hide_input=True)
